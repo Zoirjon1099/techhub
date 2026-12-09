@@ -1,0 +1,23 @@
+[Unit]
+Description=TechHub Django Gunicorn Daemon
+Requires=techhub.socket
+After=network.target postgresql.service
+
+[Service]
+# deploy.sh bu yerdagi __DEPLOY_USER__ ni haqiqiy foydalanuvchi bilan almashtiradi
+User=__DEPLOY_USER__
+Group=www-data
+WorkingDirectory=/var/www/techhub
+EnvironmentFile=/var/www/techhub/.env
+ExecStart=/var/www/techhub/venv/bin/gunicorn \
+          --access-logfile - \
+          --error-logfile - \
+          --workers 3 \
+          --timeout 60 \
+          --bind unix:/run/techhub.sock \
+          config.wsgi:application
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

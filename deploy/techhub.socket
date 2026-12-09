@@ -1,0 +1,10 @@
+[Unit]
+Description=TechHub Gunicorn Socket
+
+[Socket]
+ListenStream=/run/techhub.sock
+SocketUser=www-data
+SocketMode=660
+
+[Install]
+WantedBy=sockets.target
