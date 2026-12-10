@@ -209,8 +209,8 @@ const TechHubAPI = {
     const user = this.getUser();
     if (!user) {
       container.innerHTML = `
-        <a href="login.html" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition">
-          Kirish / Ro'yxatdan o'tish
+        <a href="login.html" class="px-3 sm:px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition whitespace-nowrap">
+          Kirish<span class="hidden sm:inline"> / Ro'yxatdan o'tish</span>
         </a>
       `;
       return;
@@ -223,8 +223,8 @@ const TechHubAPI = {
 
     container.innerHTML = `
       ${adminLink}
-      <a href="orders.html" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-800 text-sm font-medium hover:bg-slate-200 transition">
-        Kabinet (${this.escapeHtml(user.full_name || user.phone_number)})
+      <a href="orders.html" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-800 text-sm font-medium hover:bg-slate-200 transition max-w-[11rem] sm:max-w-xs truncate">
+        Kabinet<span class="hidden sm:inline"> (${this.escapeHtml(user.full_name || user.phone_number)})</span>
       </a>
       <button onclick="TechHubAPI.logout()" class="px-3 py-2 rounded-lg border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition">
         Chiqish
@@ -246,7 +246,7 @@ const TechHubAPI = {
 
     const toast = document.createElement('div');
     toast.id = 'techhub-toast';
-    toast.className = `fixed bottom-5 right-5 z-50 ${bg} text-white px-5 py-3 rounded-xl shadow-xl text-sm font-medium max-w-md transition-opacity`;
+    toast.className = `fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-[60] ${bg} text-white px-4 sm:px-5 py-3 rounded-xl shadow-xl text-sm font-medium sm:max-w-md transition-opacity`;
     toast.textContent = message;
     document.body.appendChild(toast);
 

@@ -5,27 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TechHub — Shaxsiy Kabinet</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html { -webkit-text-size-adjust: 100%; }
+    body { overflow-x: hidden; }
+    /* Telefonda iOS input fokusida zoom qilmasligi uchun */
+    @media (max-width: 639px) {
+      input, select, textarea { font-size: 16px !important; }
+      button, a.btn { min-height: 44px; }
+    }
+    .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-2 font-bold text-xl text-blue-700">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <a href="index.html" class="flex items-center gap-2 font-bold text-lg sm:text-xl text-blue-700 shrink-0">
         <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg">T</span>
         <span>TechHub</span>
       </a>
 
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3 min-w-0">
         <a href="index.html" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200 transition">
           &larr; Do'konga qaytish
         </a>
-        <div id="navbar-auth" class="flex items-center gap-2"></div>
+        <div id="navbar-auth" class="flex flex-wrap items-center justify-end gap-2 min-w-0"></div>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
-    <div id="role-banner" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div id="role-banner" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
       <div>
         <h1 id="cabinet-title" class="text-2xl font-extrabold text-slate-900">Shaxsiy kabinet</h1>
         <p id="cabinet-subtitle" class="text-sm text-slate-500 mt-1">Yuklanmoqda...</p>
@@ -33,10 +43,10 @@
       <div id="cabinet-actions" class="flex items-center gap-2"></div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-      <div class="flex items-center gap-2">
+    <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 mb-5">
+      <div class="flex flex-wrap items-center gap-2">
         <label for="order-status-filter" class="text-sm font-medium text-slate-600">Holat bo'yicha filtr:</label>
-        <select id="order-status-filter" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+        <select id="order-status-filter" class="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
           <option value="">Barcha holatlar</option>
           <option value="new">Yangi</option>
           <option value="confirmed">Tasdiqlangan</option>

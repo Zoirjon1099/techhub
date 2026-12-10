@@ -168,7 +168,7 @@ function renderOrderCard(order) {
       .join('');
 
     staffControlHtml = `
-      <div class="mt-4 pt-4 border-t border-slate-200 flex flex-wrap items-center gap-2">
+      <div class="mt-4 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 [&>select]:w-full sm:[&>select]:w-auto">
         <select id="spec-select-${order.id}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
           <option value="">Usta biriktirilmagan</option>
           ${specOptions}
@@ -188,9 +188,10 @@ function renderOrderCard(order) {
   }
 
   return `
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
       <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
-        <div>
+        <div class="min-w-0">
+
           <div class="flex items-center gap-2.5">
             <h3 class="text-lg font-extrabold text-slate-900">Buyurtma #${order.id}</h3>
             <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeClass}">
@@ -201,7 +202,7 @@ function renderOrderCard(order) {
             Sana: ${TechHubAPI.formatDate(order.created_at)} | Mijoz: ${TechHubAPI.escapeHtml(order.client_name || order.client_phone)} (${TechHubAPI.escapeHtml(order.client_phone)})
           </p>
         </div>
-        <div class="text-right">
+        <div class="sm:text-right">
           <div class="text-xs text-slate-400">Umumiy summa</div>
           <div class="text-xl font-extrabold text-blue-700">${TechHubAPI.formatPrice(order.total_price)}</div>
         </div>
