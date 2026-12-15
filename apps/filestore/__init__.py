@@ -1,0 +1,1 @@
+# Yuklangan rasmlarni bazada saqlash

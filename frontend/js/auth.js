@@ -5,126 +5,124 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  const tabLogin = document.getElementById('tab-login');
-  const tabRegister = document.getElementById('tab-register');
-  const loginForm = document.getElementById('login-form');
-  const registerForm = document.getElementById('register-form');
-  const errorBox = document.getElementById('auth-error');
+  const $ = (id) => document.getElementById(id);
+  const loginForm = $('login-form');
+  const registerForm = $('register-form');
+  const errorBox = $('auth-error');
+  let active = loginForm;
+
+  // --- Telefon: maydonlar to'lgan sari qismlar yig'iladi ---
+  const stage = $('auth-stage');
+  const pose = () => {
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    const wide = window.innerWidth > 760;
+    const tag = wide ? 110 : 96;
+    const k = Math.max(0.34, Math.min(1.05, (w - tag - 60) / 440, h / 620));
+    return { k: k.toFixed(3), rz: -28, x: `${-tag / 2}px`, y: wide ? '-20px' : '8px' };
+  };
+  const device = UI.mountDevice(stage, pose());
+  const assemble = () => {
+    const inputs = [...active.querySelectorAll('input')];
+    const filled = inputs.filter((i) => i.value.trim()).length;
+    const s = 1 - filled / inputs.length;
+    device.aim({ s, rx: 44 + s * 12, rz: -12 - s * 18 });
+  };
+  setTimeout(assemble, UI.calm ? 0 : 350);
+  window.addEventListener('resize', () => device.place(pose()));
+  document.addEventListener('input', assemble);
 
   function showError(msg) {
+    errorBox.hidden = true;
+    void errorBox.offsetWidth; // silkinish animatsiyasi har safar qaytadan boshlansin
     errorBox.textContent = msg;
-    errorBox.classList.remove('hidden');
+    errorBox.hidden = false;
   }
 
-  function hideError() {
-    errorBox.classList.add('hidden');
+  function showTab(register) {
+    active = register ? registerForm : loginForm;
+    errorBox.hidden = true;
+    registerForm.hidden = !register;
+    loginForm.hidden = register;
+    active.style.setProperty('--from', register ? '28px' : '-28px');
+    $('auth-tabs').style.setProperty('--i', register ? 1 : 0);
+    $('tab-login').setAttribute('aria-selected', !register);
+    $('tab-register').setAttribute('aria-selected', register);
+    $('auth-title').textContent = register ? 'Yangi hisob oching' : 'Hisobingizga kiring';
+    assemble();
+  }
+  $('tab-login').addEventListener('click', () => showTab(false));
+  $('tab-register').addEventListener('click', () => showTab(true));
+  $('auth-tabs').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const register = e.key === 'ArrowRight';
+    showTab(register);
+    $(register ? 'tab-register' : 'tab-login').focus();
+  });
+
+  document.querySelectorAll('[data-eye]').forEach((btn) => {
+    btn.innerHTML = UI.icon('eye');
+    btn.addEventListener('click', () => {
+      const input = $(btn.dataset.eye);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', show);
+      btn.setAttribute('aria-label', show ? 'Parolni yashirish' : 'Parolni ko‘rsatish');
+    });
+  });
+
+  // "90 123 45 67", "998901234567" -> "+998901234567"
+  function phoneOf(id) {
+    const raw = $(id).value.trim().replace(/[\s()-]/g, '');
+    if (/^\d{9}$/.test(raw)) return `+998${raw}`;
+    if (/^998\d{9}$/.test(raw)) return `+${raw}`;
+    return raw;
   }
 
-  tabLogin.addEventListener('click', () => {
-    hideError();
-    loginForm.classList.remove('hidden');
-    registerForm.classList.add('hidden');
-    tabLogin.className = 'py-3.5 text-sm font-bold text-blue-600 border-b-2 border-blue-600 bg-blue-50/40';
-    tabRegister.className = 'py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-800';
-  });
-
-  tabRegister.addEventListener('click', () => {
-    hideError();
-    registerForm.classList.remove('hidden');
-    loginForm.classList.add('hidden');
-    tabRegister.className = 'py-3.5 text-sm font-bold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50/40';
-    tabLogin.className = 'py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-800';
-  });
-
-  // --- Kirish (Login) ---
-  loginForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    hideError();
-    const btn = document.getElementById('login-btn');
+  async function submit(btn, endpoint, payload) {
+    errorBox.hidden = true;
     btn.disabled = true;
-    btn.textContent = 'Tekshirilmoqda...';
-
-    const payload = {
-      phone_number: document.getElementById('login-phone').value.trim(),
-      password: document.getElementById('login-password').value,
-    };
-
+    btn.classList.add('is-busy');
     try {
-      const res = await TechHubAPI.request(
-        '/auth/login/',
-        {
-          method: 'POST',
-          body: JSON.stringify(payload),
-        },
-        false
-      );
-
+      const res = await TechHubAPI.request(endpoint, { method: 'POST', body: JSON.stringify(payload) }, false);
       if (!res.ok) {
-        const msg = await TechHubAPI.extractErrorMessage(res);
-        showError(msg);
+        showError(res.status === 401 ? 'Telefon raqami yoki parol noto‘g‘ri.' : await TechHubAPI.extractErrorMessage(res));
         return;
       }
-
       const data = await res.json();
-      TechHubAPI.saveSession({
-        access: data.access,
-        refresh: data.refresh,
-        user: data.user,
-      });
-
-      window.location.href = 'orders.html';
+      TechHubAPI.saveSession({ access: data.access, refresh: data.refresh, user: data.user });
+      // Telefon to'liq yig'iladi, savatchada narsa qolgan bo'lsa do'konga qaytamiz
+      device.aim({ s: 0, rx: 38, rz: -8 });
+      const hasCart = JSON.parse(localStorage.getItem('techhub_cart') || '[]').length > 0;
+      setTimeout(() => { window.location.href = hasCart ? 'index.html' : 'orders.html'; }, UI.calm ? 0 : 450);
     } catch {
-      showError("Serverga ulanib bo'lmadi.");
+      showError('Serverga ulanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Kirish';
+      btn.classList.remove('is-busy');
     }
+  }
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submit($('login-btn'), '/auth/login/', {
+      phone_number: phoneOf('login-phone'),
+      password: $('login-password').value,
+    });
   });
 
-  // --- Ro'yxatdan o'tish (Register) ---
-  registerForm.addEventListener('submit', async (e) => {
+  registerForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    hideError();
-    const btn = document.getElementById('register-btn');
-    btn.disabled = true;
-    btn.textContent = 'Yaratilmoqda...';
-
-    const payload = {
-      full_name: document.getElementById('reg-name').value.trim(),
-      phone_number: document.getElementById('reg-phone').value.trim(),
-      password: document.getElementById('reg-password').value,
-      password_confirm: document.getElementById('reg-password-confirm').value,
-    };
-
-    try {
-      const res = await TechHubAPI.request(
-        '/auth/register/',
-        {
-          method: 'POST',
-          body: JSON.stringify(payload),
-        },
-        false
-      );
-
-      if (!res.ok) {
-        const msg = await TechHubAPI.extractErrorMessage(res);
-        showError(msg);
-        return;
-      }
-
-      const data = await res.json();
-      TechHubAPI.saveSession({
-        access: data.access,
-        refresh: data.refresh,
-        user: data.user,
-      });
-
-      window.location.href = 'orders.html';
-    } catch {
-      showError("Serverga ulanib bo'lmadi.");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Ro'yxatdan o'tish";
+    if ($('reg-password').value !== $('reg-password-confirm').value) {
+      showError('Parollar bir xil emas.');
+      $('reg-password-confirm').focus();
+      return;
     }
+    submit($('register-btn'), '/auth/register/', {
+      full_name: $('reg-name').value.trim(),
+      phone_number: phoneOf('reg-phone'),
+      password: $('reg-password').value,
+      password_confirm: $('reg-password-confirm').value,
+    });
   });
 });

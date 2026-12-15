@@ -2,82 +2,83 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TechHub — Kirish / Ro'yxatdan o'tish</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    html { -webkit-text-size-adjust: 100%; }
-    body { overflow-x: hidden; }
-    /* Telefonda iOS input fokusida zoom qilmasligi uchun */
-    @media (max-width: 639px) {
-      input, select, textarea { font-size: 16px !important; }
-      button, a.btn { min-height: 44px; }
-    }
-    .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kirish | TechHub</title>
+  <meta name="theme-color" content="#00625b" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%2300625b'/%3E%3Crect x='7' y='7' width='20' height='5' rx='2.500' fill='%23fff'/%3E%3Crect x='7' y='14.500' width='20' height='5' rx='2.500' fill='%23f27b3a'/%3E%3Crect x='7' y='22' width='20' height='5' rx='2.500' fill='%23b9dcd7'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@300..800,0,0..100&display=swap" />
+  <link rel="stylesheet" href="css/app.css?v=3" />
 </head>
-<body class="bg-slate-100 min-h-screen flex flex-col items-center justify-center p-4">
+<body>
 
-  <a href="index.html" class="mb-6 flex items-center gap-2 font-bold text-2xl text-blue-700">
-    <span class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center">T</span>
-    <span>TechHub</span>
-  </a>
-
-  <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-    <div class="grid grid-cols-2 border-b border-slate-200">
-      <button id="tab-login" class="py-3.5 text-sm font-bold text-blue-600 border-b-2 border-blue-600 bg-blue-50/40">
-        Tizimga kirish
-      </button>
-      <button id="tab-register" class="py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-800">
-        Ro'yxatdan o'tish
-      </button>
+  <div class="auth">
+    <div class="auth__mat">
+      <a href="index.html" class="logo">
+        <svg viewBox="0 0 34 34" aria-hidden="true"><rect class="logo-top" x="3" y="4" width="28" height="7" rx="3.500" fill="currentColor"/><rect x="3" y="13.500" width="28" height="7" rx="3.500" fill="#f27b3a"/><rect class="logo-bot" x="3" y="23" width="28" height="7" rx="3.500" fill="currentColor" opacity=".55"/></svg>
+        TechHub
+      </a>
+      <div class="device-stage" id="auth-stage" aria-hidden="true"></div>
+      <p>Buyurtma holati, usta va PDF cheklar bitta kabinetda.</p>
+      <div class="ruler"></div>
     </div>
 
-    <div class="p-4 sm:p-6">
-      <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+    <main class="auth__main">
+      <div class="auth__box">
+        <h1 id="auth-title">Hisobingizga kiring</h1>
 
-      <!-- Login Formasi -->
-      <form id="login-form" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Telefon raqami</label>
-          <input id="login-phone" type="text" required placeholder="+998901000004" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <div class="seg" id="auth-tabs" role="tablist" aria-label="Kirish yoki ro‘yxatdan o‘tish">
+          <button type="button" id="tab-login" role="tab" aria-selected="true" aria-controls="login-form">Kirish</button>
+          <button type="button" id="tab-register" role="tab" aria-selected="false" aria-controls="register-form">Ro‘yxatdan o‘tish</button>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Parol</label>
-          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <button id="login-btn" type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition">
-          Kirish
-        </button>
-      </form>
 
-      <!-- Register Formasi -->
-      <form id="register-form" class="space-y-4 hidden">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">To'liq ism-familiya</label>
-          <input id="reg-name" type="text" required placeholder="Alisher Valiyev" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Telefon raqami (+998XXXXXXXXX)</label>
-          <input id="reg-phone" type="text" required placeholder="+998901234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Parol (kamida 8 ta belgi)</label>
-          <input id="reg-password" type="password" required minlength="8" placeholder="Kamida 8 ta belgi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Parolni tasdiqlang</label>
-          <input id="reg-password-confirm" type="password" required minlength="8" placeholder="Parolni qayta kiriting" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <button id="register-btn" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition">
-          Ro'yxatdan o'tish
-        </button>
-      </form>
+        <div class="alert" id="auth-error" role="alert" hidden></div>
 
-    </div>
+        <form class="form pane" id="login-form" role="tabpanel" aria-labelledby="tab-login">
+          <div>
+            <label class="label" for="login-phone">Telefon raqami</label>
+            <input class="field" id="login-phone" type="tel" required autocomplete="username" inputmode="tel" placeholder="+998 90 123 45 67" />
+          </div>
+          <div>
+            <label class="label" for="login-password">Parol</label>
+            <div class="pass">
+              <input class="field" id="login-password" type="password" required autocomplete="current-password" />
+              <button type="button" data-eye="login-password" aria-label="Parolni ko‘rsatish" aria-pressed="false"></button>
+            </div>
+          </div>
+          <button id="login-btn" type="submit" class="btn btn--copper btn--wide">Kirish</button>
+        </form>
+
+        <form class="form pane" id="register-form" role="tabpanel" aria-labelledby="tab-register" hidden>
+          <div>
+            <label class="label" for="reg-name">Ism va familiya</label>
+            <input class="field" id="reg-name" type="text" required autocomplete="name" placeholder="Alisher Valiyev" />
+          </div>
+          <div>
+            <label class="label" for="reg-phone">Telefon raqami</label>
+            <input class="field" id="reg-phone" type="tel" required autocomplete="username" inputmode="tel" placeholder="+998 90 123 45 67" />
+          </div>
+          <div>
+            <label class="label" for="reg-password">Parol</label>
+            <div class="pass">
+              <input class="field" id="reg-password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="reg-hint" />
+              <button type="button" data-eye="reg-password" aria-label="Parolni ko‘rsatish" aria-pressed="false"></button>
+            </div>
+            <p class="hint" id="reg-hint">Kamida 8 ta belgi.</p>
+          </div>
+          <div>
+            <label class="label" for="reg-password-confirm">Parolni takrorlang</label>
+            <input class="field" id="reg-password-confirm" type="password" required minlength="8" autocomplete="new-password" />
+          </div>
+          <button id="register-btn" type="submit" class="btn btn--copper btn--wide">Ro‘yxatdan o‘tish</button>
+        </form>
+      </div>
+    </main>
   </div>
 
-  <script src="js/api.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="js/api.js?v=3"></script>
+  <script src="js/ui.js?v=3"></script>
+  <script src="js/auth.js?v=3"></script>
 </body>
 </html>

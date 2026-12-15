@@ -29,7 +29,12 @@ urlpatterns = [
     path('api/orders/', include('apps.orders.urls')),
 ]
 
-if settings.DEBUG:
+if getattr(settings, 'MEDIA_IN_DATABASE', False):
+    # Render: rasmlar diskda emas, bazada turadi
+    from apps.filestore.views import serve_stored_file
+
+    urlpatterns += [path('media/<path:path>', serve_stored_file, name='stored-file')]
+elif settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 else:
     # Nginx bo'lmagan hostingda (Render) yuklangan rasmlarni Django o'zi uzatadi

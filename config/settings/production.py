@@ -30,8 +30,15 @@ if _database_url:
 # Frontend (frontend/ papkasi) va statik fayllarni Django ning o'zi (WhiteNoise) uzatadi
 WHITENOISE_ROOT = BASE_DIR / 'frontend'  # noqa: F405
 WHITENOISE_INDEX_FILE = True
+# Render diski har qayta ishga tushganda tozalanadi: bulutli bazada rasmlar ham bazada saqlanadi.
+# O'z VPS ingizda (DATABASE_URL siz) rasmlar odatdagidek media/ papkasida qoladi.
+MEDIA_IN_DATABASE = bool(_database_url)
 STORAGES = {
-    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'default': {
+        'BACKEND': 'apps.filestore.storage.DatabaseStorage'
+        if MEDIA_IN_DATABASE
+        else 'django.core.files.storage.FileSystemStorage',
+    },
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
 

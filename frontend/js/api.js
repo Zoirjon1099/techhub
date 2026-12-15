@@ -176,23 +176,19 @@ const TechHubAPI = {
   // --- Yordamchi formatlovchilar ---
   formatPrice(amount) {
     const num = Number(amount || 0);
-    return `${Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} so'm`;
+    // Uzilmas bo'shliq: narx ikki qatorga bo'linmaydi
+    return `${Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}\u00a0so‘m`;
   },
 
   formatDate(isoString) {
     if (!isoString) return '—';
     const d = new Date(isoString);
-    return d.toLocaleString('uz-UZ', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const two = (n) => String(n).padStart(2, '0');
+    return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}, ${two(d.getHours())}:${two(d.getMinutes())}`;
   },
 
   escapeHtml(str) {
-    if (!str) return '';
+    if (str === null || str === undefined) return '';
     return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -201,58 +197,55 @@ const TechHubAPI = {
       .replace(/'/g, '&#039;');
   },
 
-  // --- Yuqori menyu (Navbar) dagi Auth tugmalarini chizish ---
+  // --- Yuqori panel: kirish tugmasi yoki foydalanuvchi menyusi ---
   renderNavbarAuth(containerId) {
     const container = document.getElementById(containerId);
     if (!container) return;
 
     const user = this.getUser();
     if (!user) {
-      container.innerHTML = `
-        <a href="login.html" class="px-3 sm:px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition whitespace-nowrap">
-          Kirish<span class="hidden sm:inline"> / Ro'yxatdan o'tish</span>
-        </a>
-      `;
+      container.innerHTML = `<a href="login.html" class="bar__btn bar__btn--show">${UI.icon('user')}<span class="txt">Kirish</span></a>`;
       return;
     }
 
-    const adminLink =
-      user.role === 'admin' || user.role === 'manager' || user.is_staff
-        ? `<a href="${BACKEND_ORIGIN}/admin/" target="_blank" class="px-3 py-2 rounded-lg bg-amber-100 text-amber-800 text-sm font-medium hover:bg-amber-200 transition">Admin (SSR)</a>`
-        : '';
+    const name = user.full_name || user.phone_number || '';
+    const initials = /^[+\d]/.test(name)
+      ? name.slice(-2)
+      : name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+    const isStaff = user.role === 'admin' || user.role === 'manager' || user.is_staff;
 
     container.innerHTML = `
-      ${adminLink}
-      <a href="orders.html" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-800 text-sm font-medium hover:bg-slate-200 transition max-w-[11rem] sm:max-w-xs truncate">
-        Kabinet<span class="hidden sm:inline"> (${this.escapeHtml(user.full_name || user.phone_number)})</span>
-      </a>
-      <button onclick="TechHubAPI.logout()" class="px-3 py-2 rounded-lg border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition">
-        Chiqish
+      <button class="bar__btn" popovertarget="user-menu" aria-label="Hisob menyusi">
+        <span class="avatar">${this.escapeHtml(initials)}</span><span class="txt">Hisobim</span>
       </button>
+      <div class="menu" id="user-menu" popover>
+        <p class="menu__who"><b>${this.escapeHtml(name)}</b><span>${this.escapeHtml(user.role_display || user.phone_number)}</span></p>
+        <a href="orders.html">${isStaff ? 'Buyurtmalar' : 'Buyurtmalarim'}</a>
+        ${isStaff ? `<a href="${BACKEND_ORIGIN}/admin/" target="_blank" rel="noopener">Admin panel</a>` : ''}
+        <button type="button" onclick="TechHubAPI.logout()">Chiqish</button>
+      </div>
     `;
   },
 
-  // --- Bildirishnoma (Toast) ---
+  // --- Bildirishnoma (Toast). popover: ochiq dialoglar ustida ham ko'rinadi ---
   showToast(message, type = 'success') {
-    const existing = document.getElementById('techhub-toast');
-    if (existing) existing.remove();
-
-    const bg =
-      type === 'error'
-        ? 'bg-red-600'
-        : type === 'warning'
-        ? 'bg-amber-600'
-        : 'bg-emerald-600';
+    document.getElementById('techhub-toast')?.remove();
 
     const toast = document.createElement('div');
     toast.id = 'techhub-toast';
-    toast.className = `fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-[60] ${bg} text-white px-4 sm:px-5 py-3 rounded-xl shadow-xl text-sm font-medium sm:max-w-md transition-opacity`;
+    toast.className = `toast toast--${type}`;
+    toast.setAttribute('role', type === 'success' ? 'status' : 'alert');
     toast.textContent = message;
-    document.body.appendChild(toast);
+    const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
+    host.appendChild(toast);
+    if (toast.showPopover) {
+      toast.popover = 'manual';
+      toast.showPopover();
+    }
 
     setTimeout(() => {
-      toast.style.opacity = '0';
+      toast.classList.add('bye');
       setTimeout(() => toast.remove(), 300);
-    }, 3500);
+    }, 3800);
   },
 };

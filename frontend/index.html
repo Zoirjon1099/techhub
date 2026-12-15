@@ -2,171 +2,202 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TechHub — Gadjetlar Do'koni va Ta'mirlash Servisi</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    html { -webkit-text-size-adjust: 100%; }
-    body { overflow-x: hidden; }
-    /* Telefonda iOS input fokusida zoom qilmasligi uchun */
-    @media (max-width: 639px) {
-      input, select, textarea { font-size: 16px !important; }
-      button, a.btn { min-height: 44px; }
-    }
-    .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TechHub: gadjetlar do‘koni va ta’mirlash servisi</title>
+  <meta name="description" content="Telefon, planshet, soat va aksessuarlar. Onlayn buyurtma, holatini kabinetda kuzatish va PDF chek." />
+  <meta name="theme-color" content="#00625b" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%2300625b'/%3E%3Crect x='7' y='7' width='20' height='5' rx='2.500' fill='%23fff'/%3E%3Crect x='7' y='14.500' width='20' height='5' rx='2.500' fill='%23f27b3a'/%3E%3Crect x='7' y='22' width='20' height='5' rx='2.500' fill='%23b9dcd7'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@300..800,0,0..100&display=swap" />
+  <link rel="stylesheet" href="css/app.css?v=3" />
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body>
 
-  <!-- Yuqori Navigatsiya Paneli -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-      <a href="index.html" class="flex items-center gap-2 font-bold text-lg sm:text-xl text-blue-700 shrink-0">
-        <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg">T</span>
-        <span>TechHub</span>
+  <header class="bar bar--mat" id="bar">
+    <div class="wrap bar__in">
+      <a href="index.html" class="logo">
+        <svg viewBox="0 0 34 34" aria-hidden="true"><rect class="logo-top" x="3" y="4" width="28" height="7" rx="3.500" fill="currentColor"/><rect x="3" y="13.500" width="28" height="7" rx="3.500" fill="#f27b3a"/><rect class="logo-bot" x="3" y="23" width="28" height="7" rx="3.500" fill="currentColor" opacity=".55"/></svg>
+        TechHub
       </a>
-
-      <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3 min-w-0">
-        <button id="open-cart-btn" class="relative px-3 sm:px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition flex items-center gap-2">
-          <span>Savatcha</span>
-          <span id="cart-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-blue-500 text-white">0</span>
+      <nav class="bar__nav" aria-label="Asosiy">
+        <button type="button" class="bar__btn" id="open-cart-btn" aria-label="Savatcha">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.200l2.300 11.200a1.600 1.600 0 0 0 1.600 1.300h7.900a1.600 1.600 0 0 0 1.600-1.200L20.500 8H6"/><circle cx="9.600" cy="20" r="1.300"/><circle cx="16.800" cy="20" r="1.300"/></svg>
+          <span class="txt">Savatcha</span>
+          <span class="badge" id="cart-badge" data-n="0">0</span>
         </button>
-
-        <div id="navbar-auth" class="flex flex-wrap items-center justify-end gap-2 min-w-0"></div>
-      </div>
+        <div id="navbar-auth"></div>
+      </nav>
     </div>
   </header>
 
-  <!-- Asosiy Hero banner -->
-  <section class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white py-8 sm:py-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
-        Original Gadjetlar va Professional Ta'mirlash Servisi
-      </h1>
-      <p class="mt-2 text-blue-100 max-w-2xl text-sm sm:text-base">
-        Smartfonlar, noutbuklar, aksessuarlar xaridi hamda kafolatli ta'mirlash xizmatlariga onlayn buyurtma bering va rasmiy PDF kvitansiya oling.
-      </p>
-    </div>
-  </section>
+  <main>
+    <section class="hero" id="hero">
+      <div class="wrap hero__in">
+        <div class="hero__copy">
+          <h1>
+            <span class="hl"><span>Gadjetni</span></span>
+            <span class="hl"><span>bizdan oling.</span></span>
+            <span class="hl"><span>Buzilsa, tuzatamiz.</span></span>
+          </h1>
+          <p class="hero__lead">Telefon, planshet, soat va aksessuarlar. Buyurtmani onlayn berasiz, holatini kabinetda kuzatasiz, PDF chekni yuklab olasiz.</p>
+          <div class="hero__cta">
+            <a href="#katalog" class="btn btn--copper">Katalogni ko‘rish</a>
+            <a href="#katalog" class="btn btn--line" id="hero-service" hidden>Ta’mirlash xizmatlari</a>
+          </div>
+        </div>
+        <div class="hero__stage" id="hero-stage" aria-hidden="true"></div>
+      </div>
+      <div class="ruler"></div>
+    </section>
 
-  <!-- Filtr va Qidiruv Paneli -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1">
-    <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 mb-6">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-        <input
-          id="filter-search"
-          type="text"
-          placeholder="Qidirish (iPhone, ekran...)"
-          class="lg:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-
-        <select id="filter-category" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="">Barcha kategoriyalar</option>
-        </select>
-
-        <select id="filter-type" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="">Barcha turlar</option>
-          <option value="product">Mahsulotlar (Gadjet)</option>
-          <option value="service">Xizmatlar (Ta'mirlash)</option>
-        </select>
-
-        <input
-          id="filter-min-price"
-          type="number"
-          min="0"
-          placeholder="Min narx (so'm)"
-          class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-
-        <input
-          id="filter-max-price"
-          type="number"
-          min="0"
-          placeholder="Max narx (so'm)"
-          class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+    <section class="section wrap" id="katalog">
+      <div class="section__head">
+        <h2>Katalog</h2>
+        <p class="count" id="catalog-count" aria-live="polite"></p>
       </div>
 
-      <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <label for="filter-ordering" class="text-xs font-medium text-slate-500 shrink-0">Saralash:</label>
-          <select id="filter-ordering" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white">
+      <div class="tools">
+        <form class="search" id="search-form" role="search">
+          <label class="sr" for="filter-search">Katalogdan qidirish</label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>
+          <input class="field" id="filter-search" type="search" placeholder="Samsung, iPad, quloqchin" autocomplete="off" enterkeyhint="search" />
+        </form>
+
+        <div class="seg" id="filter-type" role="group" aria-label="Turi" hidden>
+          <button type="button" data-type="" aria-pressed="true">Hammasi</button>
+          <button type="button" data-type="product" aria-pressed="false">Gadjetlar</button>
+          <button type="button" data-type="service" aria-pressed="false">Ta’mirlash</button>
+        </div>
+
+        <div class="tools__end">
+          <details class="price-pop" id="price-pop">
+            <summary><span id="price-label">Narx</span></summary>
+            <form class="price-pop__box" id="price-form">
+              <div>
+                <label class="label" for="filter-min-price">Eng kami</label>
+                <input class="field field--s" id="filter-min-price" type="number" min="0" step="1000" inputmode="numeric" placeholder="50 000" />
+              </div>
+              <div>
+                <label class="label" for="filter-max-price">Eng ko‘pi</label>
+                <input class="field field--s" id="filter-max-price" type="number" min="0" step="1000" inputmode="numeric" placeholder="6 000 000" />
+              </div>
+              <button type="reset" class="btn btn--s btn--soft">Tozalash</button>
+              <button type="submit" class="btn btn--s btn--ink">Qo‘llash</button>
+            </form>
+          </details>
+          <label class="sr" for="filter-ordering">Saralash</label>
+          <select class="field field--s" id="filter-ordering">
             <option value="-created_at">Eng yangilari</option>
-            <option value="price">Arzonidan qimmatiga</option>
-            <option value="-price">Qimmatidan arzoniga</option>
-            <option value="name">Nomi bo'yicha (A-Z)</option>
+            <option value="price">Arzondan qimmatga</option>
+            <option value="-price">Qimmatdan arzonga</option>
+            <option value="name">Nomi bo‘yicha</option>
           </select>
         </div>
-
-        <div class="grid grid-cols-2 sm:flex items-center gap-2">
-          <button id="apply-filters-btn" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition">
-            Qo'llash
-          </button>
-          <button id="reset-filters-btn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200 transition">
-            Tozalash
-          </button>
-        </div>
       </div>
-    </div>
 
-    <div class="flex items-center justify-between mb-4">
-      <p id="catalog-count" class="text-sm text-slate-500">Yuklanmoqda...</p>
-    </div>
+      <div class="chips" id="filter-category" role="group" aria-label="Kategoriya" hidden></div>
 
-    <div id="catalog-grid" class="grid grid-cols-1 min-[520px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+      <div class="grid" id="catalog-grid"></div>
+      <div class="more" id="catalog-more"></div>
+    </section>
 
-    <div id="pagination-bar" class="mt-8 flex items-center justify-center gap-3"></div>
+    <section class="section path">
+      <div class="wrap">
+        <h2>Buyurtma qayerda ekanini bilib turasiz</h2>
+        <p class="path__lead">Har bir buyurtma to‘rt bosqichdan o‘tadi. Holat o‘zgarsa, kabinetingizda ko‘rinadi.</p>
+        <ol class="path__steps" id="path-steps">
+          <li>
+            <span class="node" data-icon="send"></span>
+            <h3>Yangi</h3>
+            <p>Savatchadan yuborasiz. Ta’mirlash bo‘lsa, nosozlik rasmini ham qo‘shing.</p>
+          </li>
+          <li>
+            <span class="node" data-icon="check"></span>
+            <h3>Tasdiqlangan</h3>
+            <p>Menejer buyurtmani ko‘rib chiqadi va usta biriktiradi.</p>
+          </li>
+          <li>
+            <span class="node" data-icon="tool"></span>
+            <h3>Jarayonda</h3>
+            <p>Usta ishga kirishadi. Kim ishlayotganini kabinetda ko‘rasiz.</p>
+          </li>
+          <li>
+            <span class="node" data-icon="flag"></span>
+            <h3>Yakunlangan</h3>
+            <p>Ish tugadi. PDF chek kabinetingizda saqlanadi.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
   </main>
 
-  <!-- Yon tomondan ochiladigan Savatcha (Cart Drawer) -->
-  <div id="cart-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden"></div>
-  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
-    <div class="p-5 border-b border-slate-200 flex items-center justify-between">
-      <h2 class="text-lg font-bold text-slate-900">Savatcha va Buyurtma</h2>
-      <button id="close-cart-btn" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 text-xl leading-none">&times;</button>
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <p>© 2026 TechHub</p>
+      <nav aria-label="Pastki">
+        <a href="#katalog">Katalog</a>
+        <a href="orders.html">Kabinet</a>
+      </nav>
     </div>
-
-    <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
-
-    <div class="p-4 sm:p-5 border-t border-slate-200 bg-slate-50 safe-bottom max-h-[60vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <span class="text-sm font-medium text-slate-600">Taxminiy jami:</span>
-        <span id="cart-total-price" class="text-lg font-extrabold text-blue-700">0 so'm</span>
-      </div>
-
-      <form id="checkout-form" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Yetkazish / Servis manzili *</label>
-          <input id="order-address" type="text" required maxlength="255" placeholder="Toshkent sh., Chilonzor tumani..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Belgilangan vaqt (ixtiyoriy)</label>
-          <input id="order-scheduled" type="datetime-local" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Izoh / Nosozlik tavsifi</label>
-          <textarea id="order-comment" rows="2" placeholder="Masalan: ekran singan, kuryer oldindan qo'ng'iroq qilsin..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Ilova rasm (JPG/PNG/WEBP, max 2MB)</label>
-          <input id="order-attachment" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
-        </div>
-
-        <button id="checkout-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 transition">
-          Buyurtmani tasdiqlash
-        </button>
-      </form>
-    </div>
-  </aside>
-
-  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-    &copy; 2026 TechHub — Gadjetlar onlayn do'koni va ta'mirlash servisi.
   </footer>
 
-  <script src="js/api.js"></script>
-  <script src="js/catalog.js"></script>
+  <!-- Mahsulot haqida batafsil -->
+  <dialog class="sheet" id="detail" aria-labelledby="detail-title">
+    <button type="button" class="x" data-close aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    <div class="detail" id="detail-body"></div>
+  </dialog>
+
+  <!-- Savatcha -->
+  <dialog class="drawer" id="cart-drawer" aria-labelledby="cart-title">
+    <div class="drawer__head">
+      <h2 id="cart-title">Savatcha</h2>
+      <button type="button" class="x" data-close aria-label="Yopish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    </div>
+
+    <div class="drawer__scroll" id="cart-scroll">
+      <div class="empty" id="cart-empty">
+        <svg viewBox="0 0 160 160" aria-hidden="true"><path d="m22 56 58 26v62l-58-26Z" fill="#f27b3a"/><path d="m138 56-58 26v62l58-26Z" fill="#b4501b"/><path d="m80 28 58 26-58 26-58-26Z" fill="#0b2322"/></svg>
+        <b>Savatcha bo‘sh</b>
+        <p>Katalogdan mahsulot yoki ta’mirlash xizmatini tanlang.</p>
+        <button type="button" class="btn btn--ink" data-close>Katalogga qaytish</button>
+      </div>
+
+      <ul id="cart-items-container"></ul>
+
+      <form class="form" id="checkout-form" hidden>
+        <div>
+          <label class="label" for="order-address">Manzil</label>
+          <input class="field" id="order-address" type="text" required maxlength="255" autocomplete="street-address" placeholder="Toshkent sh., Chilonzor tumani, 12-uy" />
+        </div>
+        <div>
+          <label class="label" for="order-scheduled">Qulay vaqt <em>(ixtiyoriy)</em></label>
+          <input class="field" id="order-scheduled" type="datetime-local" />
+        </div>
+        <div>
+          <label class="label" for="order-comment">Izoh yoki nosozlik tavsifi <em>(ixtiyoriy)</em></label>
+          <textarea class="field" id="order-comment" rows="2" placeholder="Ekran singan, kelishdan oldin qo‘ng‘iroq qiling"></textarea>
+        </div>
+        <div>
+          <span class="label">Nosozlik rasmi <em>(ixtiyoriy)</em></span>
+          <input class="sr" id="order-attachment" type="file" accept="image/jpeg,image/png,image/webp" />
+          <label class="drop" for="order-attachment" id="order-attachment-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.600"/><path d="m4 17.500 5-4.500 3.500 3 3.500-4 5 5"/></svg>
+            <span>Rasm tanlash<small>JPG, PNG yoki WEBP, 2 MB gacha</small></span>
+          </label>
+        </div>
+      </form>
+    </div>
+    <div class="done" id="cart-done" hidden></div>
+
+    <div class="drawer__foot" id="cart-foot" hidden>
+      <p class="total"><span>Jami</span><span class="price" id="cart-total-price">0 so‘m</span></p>
+      <button type="submit" form="checkout-form" class="btn btn--copper btn--wide" id="checkout-submit-btn">Buyurtma berish</button>
+    </div>
+  </dialog>
+
+  <script src="js/api.js?v=3"></script>
+  <script src="js/ui.js?v=3"></script>
+  <script src="js/catalog.js?v=3"></script>
 </body>
 </html>
