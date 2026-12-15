@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% load i18n static backoffice %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+
+{# Panel saytdagi kabi faqat yorug' ko'rinishda #}
+{% block dark-mode-vars %}{% endblock %}
+
+{% block extrastyle %}
+<meta name="theme-color" content="#00625b">
+<link rel="icon" href="{% static "backoffice/favicon.svg" %}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@300..800,0,0..100&display=swap">
+{% endblock %}
+
+{# Django ning responsive.css o'rniga: bu uslub oxirgi ulanadi va telefon ko'rinishini ham o'zi beradi #}
+{% block responsive %}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="{% static "backoffice/admin.css" %}">
+<script src="{% static "backoffice/admin.js" %}" defer></script>
+{% endblock %}
+
+{% block bodyclass %}{% if has_permission and not is_popup %}th-app{% else %}th-plain{% endif %}{% endblock %}
+
+{% block header %}
+{% if has_permission %}
+<header id="header">
+  <a class="brand" href="{% url "admin:index" %}">{% include "backoffice/logo.html" %}TechHub</a>
+  {% backoffice_nav %}
+  <details class="me" data-drop>
+    <summary>
+      <span class="me__pic" aria-hidden="true">{{ user|initial }}</span>
+      <span class="me__who"><b>{% firstof user.full_name user.phone_number %}</b><small>{{ user.get_role_display }}</small></span>
+      {% include "backoffice/icon.html" with name="more" %}
+    </summary>
+    <div class="me__panel">
+      {% if site_url %}<a href="{{ site_url }}">Saytni ko'rish</a>{% endif %}
+      {% if user.has_usable_password %}<a href="{% url "admin:password_change" %}">Parolni o'zgartirish</a>{% endif %}
+      {% backoffice_extra_sections as extra %}
+      {% if extra %}
+      <p>Tizim</p>
+      {% for section in extra %}<a href="{{ section.url }}">{{ section.title }}</a>{% endfor %}
+      {% endif %}
+      <form id="logout-form" method="post" action="{% url "admin:logout" %}">{% csrf_token %}<button type="submit">Chiqish</button></form>
+    </div>
+  </details>
+</header>
+{% endif %}
+{% endblock %}

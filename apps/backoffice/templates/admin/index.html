@@ -1,0 +1,103 @@
+{% extends "admin/base_site.html" %}
+{% load static backoffice %}
+
+{% block title %}Bosh sahifa | {{ site_title }}{% endblock %}
+{% block bodyclass %}{{ block.super }} home{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block content_title %}
+<h1>Bugun <small>{% backoffice_today %}</small></h1>
+{% endblock %}
+
+{% block object-tools %}
+{% if perms.menu.add_item %}
+<ul class="object-tools"><li><a class="addlink" href="{% url "admin:menu_item_add" %}">Mahsulot qo'shish</a></li></ul>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% backoffice_dashboard as board %}
+
+{% if board.sales %}
+<section class="sales" aria-labelledby="sales-title">
+  <div class="sales__now">
+    <h2 id="sales-title">Bugungi savdo</h2>
+    <p class="sales__sum">{{ board.sales.today.money }}</p>
+    <p class="sales__note">{% if board.sales.today.orders %}{{ board.sales.today.orders }} ta buyurtma{% else %}Bugun hali buyurtma tushmadi{% endif %}</p>
+  </div>
+  <div class="sales__week">
+    <h3>Oxirgi 7 kun: <b>{{ board.sales.week_money }}</b></h3>
+    <ol class="bars{% if board.sales.empty %} bars--empty{% endif %}">
+      {% for day in board.sales.week %}
+      <li tabindex="0"{% if day.is_today %} class="bars__today"{% endif %}>
+        <span class="bars__tip">{{ day.label }}: <b>{{ day.money }}</b>{% if day.orders %}, {{ day.orders }} ta{% endif %}</span>
+        <span class="bars__slot" aria-hidden="true"><i style="--h:{{ day.height|stringformat:".1f" }}%"></i></span>
+        <span class="bars__day" aria-hidden="true">{{ day.short }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+  <p class="sales__foot">Bekor qilingan buyurtmalar qo'shilmagan.</p>
+</section>
+{% endif %}
+
+<div class="board">
+  {% if board.new %}
+  <div class="board__main">
+    <section class="box" aria-labelledby="new-title">
+      <header class="box__head">
+        <h2 id="new-title">Javob kutayotgan buyurtmalar</h2>
+        {% if board.new.count %}<b class="num num--hot">{{ board.new.count }}</b>{% endif %}
+        {% if board.new.count > board.new.rows|length %}<a href="{% url "admin:orders_order_changelist" %}?status__exact=new">Hammasi</a>{% endif %}
+      </header>
+      {% include "backoffice/order_rows.html" with rows=board.new.rows empty="Yangi buyurtma yo'q. Hammasiga javob berilgan." %}
+    </section>
+
+    <section class="box" aria-labelledby="work-title">
+      <header class="box__head">
+        <h2 id="work-title">Ishdagi buyurtmalar</h2>
+        {% if board.work.count %}<b class="num">{{ board.work.count }}</b>{% endif %}
+        {% if board.work.count > board.work.rows|length %}<a href="{% url "admin:orders_order_changelist" %}?status__in=confirmed,in_progress">Hammasi</a>{% endif %}
+      </header>
+      {% include "backoffice/order_rows.html" with rows=board.work.rows show_status=True empty="Hozir ishda buyurtma yo'q." %}
+    </section>
+  </div>
+  {% endif %}
+
+  {% if board.low %}
+  <div class="board__side">
+    <section class="box" aria-labelledby="low-title">
+      <header class="box__head"><h2 id="low-title">Tugab qolayotgan mahsulotlar</h2></header>
+      {% if board.low.rows %}
+      <ul class="plain">
+        {% for item in board.low.rows %}
+        <li><a href="{% url "admin:menu_item_change" item.pk %}">{{ item.name }}</a><span class="left{% if not item.stock_quantity %} left--none{% endif %}">{% if item.stock_quantity %}{{ item.stock_quantity }} dona{% else %}Tugagan{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="box__empty">Hamma mahsulotdan 3 tadan ko'p bor.</p>
+      {% endif %}
+    </section>
+
+    {% if board.no_image.count %}
+    <section class="box" aria-labelledby="pic-title">
+      <header class="box__head"><h2 id="pic-title">Rasmi yo'q</h2><b class="num">{{ board.no_image.count }}</b></header>
+      <ul class="plain">
+        {% for item in board.no_image.rows %}
+        <li><a href="{% url "admin:menu_item_change" item.pk %}">{{ item.name }}</a></li>
+        {% endfor %}
+      </ul>
+      <p class="box__foot"><a class="soft" href="{% url "admin:menu_item_changelist" %}">Rasmlarni yuklash</a></p>
+    </section>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if not board.new and not board.low %}
+  <p class="box__empty">Bu hisobga hali bo'limlarga ruxsat berilmagan. Administratorga murojaat qiling.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

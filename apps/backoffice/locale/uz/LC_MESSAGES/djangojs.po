@@ -1,0 +1,60 @@
+# Admin JavaScript matnlari. O'zgartirgandan keyin: python manage.py compile_uz
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: uz\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Available %s"
+msgstr "%s: hammasi"
+
+msgid "Chosen %s"
+msgstr "%s: berilgan"
+
+msgid "Filter"
+msgstr "Qidirish"
+
+msgid "Choose %s by selecting them and then select the \"Choose\" arrow button."
+msgstr "Keraklisini belgilab, o'ngga strelkani bosing."
+
+msgid "Remove %s by selecting them and then select the \"Remove\" arrow button."
+msgstr "Olib tashlash uchun belgilab, chapga strelkani bosing."
+
+msgid "Choose selected %s"
+msgstr "Belgilanganini qo'shish"
+
+msgid "Remove selected %s"
+msgstr "Belgilanganini olib tashlash"
+
+msgid "Choose all %s"
+msgstr "Hammasini qo'shish"
+
+msgid "Remove all %s"
+msgstr "Hammasini olib tashlash"
+
+msgid "Type into this box to filter down the list of available %s."
+msgstr "Hammasi orasidan qidirish."
+
+msgid "Type into this box to filter down the list of selected %s."
+msgstr "Berilganlari orasidan qidirish."
+
+msgid "%s selected option not visible"
+msgid_plural "%s selected options not visible"
+msgstr[0] "Yana %s tasi ko'rinmayapti"
+
+msgid "(click to clear)"
+msgstr "(ko'rsatish uchun bosing)"
+
+msgid "%(sel)s of %(cnt)s selected"
+msgid_plural "%(sel)s of %(cnt)s selected"
+msgstr[0] "%(cnt)s tadan %(sel)s tasi belgilandi"
+
+msgid "You have unsaved changes on individual editable fields. If you run an action, your unsaved changes will be lost."
+msgstr "Ro'yxatda saqlanmagan o'zgarishlar bor. Davom etsangiz, ular yo'qoladi."
+
+msgid "You have selected an action, but you haven’t saved your changes to individual fields yet. Please click OK to save. You’ll need to re-run the action."
+msgstr "Avval ro'yxatdagi o'zgarishlar saqlanadi. Tanlangan harakatni keyin qayta bajaring."
+
+msgid "You have selected an action, and you haven’t made any changes on individual fields. You’re probably looking for the Run button rather than the Save button."
+msgstr "Ro'yxatda o'zgarish yo'q. Tanlangan harakat uchun “Bajarish” tugmasini bosing."

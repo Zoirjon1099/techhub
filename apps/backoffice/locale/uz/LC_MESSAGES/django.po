@@ -1,0 +1,467 @@
+# Django admin da o'zbekchasi yo'q yoki xato bo'lgan matnlar.
+# O'zgartirgandan keyin: python manage.py compile_uz
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: uz\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Home"
+msgstr "Bosh sahifa"
+
+msgid "Breadcrumbs"
+msgstr "Sahifa yo'li"
+
+msgid "Log in"
+msgstr "Kirish"
+
+msgid "Log in again"
+msgstr "Qayta kirish"
+
+msgid "Logout"
+msgstr "Chiqish"
+
+msgid "Logged out"
+msgstr "Siz paneldan chiqdingiz"
+
+msgid "Site administration"
+msgstr "Boshqaruv"
+
+msgid "%(app)s administration"
+msgstr "%(app)s"
+
+msgid "Select %s to change"
+msgstr "%s ro'yxati"
+
+msgid "Select %s to view"
+msgstr "%s ro'yxati"
+
+msgid "Add %s"
+msgstr "%s qo'shish"
+
+msgid "View %s"
+msgstr "%s ma'lumotlari"
+
+msgid "Add %(name)s"
+msgstr "Yangi qo'shish"
+
+msgid "Run"
+msgstr "Bajarish"
+
+msgid "Filter"
+msgstr "Filtr"
+
+msgid "0 of %(cnt)s selected"
+msgstr "%(cnt)s tadan 0 tasi belgilandi"
+
+msgid "%(total_count)s selected"
+msgid_plural "All %(total_count)s selected"
+msgstr[0] "Hammasi (%(total_count)s ta) belgilandi"
+
+msgid "Select all %(total_count)s %(module_name)s"
+msgstr "Hammasini belgilash (%(total_count)s ta)"
+
+msgid "Clear selection"
+msgstr "Belgilarni olib tashlash"
+
+msgid "Select this object for an action - {}"
+msgstr "Belgilash: {}"
+
+msgid "Select all objects on this page for an action"
+msgstr "Sahifadagi hammasini belgilash"
+
+msgid "Items must be selected in order to perform actions on them. No items have been changed."
+msgstr "Avval qatorlarni belgilang. Hech narsa o'zgarmadi."
+
+msgid "No action selected."
+msgstr "Harakat tanlanmagan."
+
+msgid "Delete selected %(verbose_name_plural)s"
+msgstr "Belgilanganlarni o'chirish"
+
+msgid "Successfully deleted %(count)d %(items)s."
+msgstr "%(count)d ta yozuv o'chirildi."
+
+msgid "The %(name)s “%(obj)s” was deleted successfully."
+msgstr "O'chirildi: %(obj)s"
+
+msgid "The {name} “{obj}” was added successfully."
+msgstr "Qo'shildi: {obj}"
+
+msgid "The {name} “{obj}” was changed successfully."
+msgstr "Saqlandi: {obj}"
+
+msgid "You may edit it again below."
+msgstr "Pastda yana o'zgartirishingiz mumkin."
+
+msgid "The {name} “{obj}” was added successfully. You may add another {name} below."
+msgstr "Qo'shildi: {obj}. Pastda yana birini qo'shishingiz mumkin."
+
+msgid "The {name} “{obj}” was changed successfully. You may edit it again below."
+msgstr "Saqlandi: {obj}. Pastda yana o'zgartirishingiz mumkin."
+
+msgid "The {name} “{obj}” was changed successfully. You may add another {name} below."
+msgstr "Saqlandi: {obj}. Pastda yangisini qo'shishingiz mumkin."
+
+msgid "%(count)s %(name)s was changed successfully."
+msgid_plural "%(count)s %(name)s were changed successfully."
+msgstr[0] "Saqlandi: %(count)s ta yozuv o'zgardi."
+
+msgid "%(name)s with ID “%(key)s” doesn’t exist. Perhaps it was deleted?"
+msgstr "%(name)s №%(key)s topilmadi. U o'chirilgan bo'lishi mumkin."
+
+msgid "Error:"
+msgstr "Xato:"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "Saqlanmadi. Pastda qizil bilan ko'rsatilgan joyni to'g'rilang."
+
+msgid "Save and add another"
+msgstr "Saqlab, yana qo'shish"
+
+msgid "Save and continue editing"
+msgstr "Saqlab, shu yerda qolish"
+
+msgid "Save and view"
+msgstr "Saqlab, ko'rish"
+
+msgid "Save as new"
+msgstr "Yangi qilib saqlash"
+
+msgid "Close"
+msgstr "Yopish"
+
+msgid "Delete?"
+msgstr "O'chirish"
+
+msgid "History"
+msgstr "Tarixi"
+
+msgid "Change history: %s"
+msgstr "O'zgarishlar tarixi: %s"
+
+msgid "Date/time"
+msgstr "Vaqti"
+
+msgid "User"
+msgstr "Kim"
+
+msgid "Action"
+msgstr "Nima qilgan"
+
+msgid "Added."
+msgstr "Qo'shgan."
+
+msgid "Added {name} “{object}”."
+msgstr "{object} ({name}) qo'shgan."
+
+msgid "Changed {fields}."
+msgstr "O'zgartirgan: {fields}."
+
+msgid "Changed {fields} for {name} “{object}”."
+msgstr "{object} ({name}) da o'zgartirgan: {fields}."
+
+msgid "Deleted {name} “{object}”."
+msgstr "{object} ({name}) ni o'chirgan."
+
+msgid "No fields changed."
+msgstr "Hech narsa o'zgarmagan."
+
+msgid "entry"
+msgid_plural "entries"
+msgstr[0] "yozuv"
+
+msgid "This object doesn’t have a change history. It probably wasn’t added via this admin site."
+msgstr "Bu yozuv panel orqali o'zgartirilmagan, shuning uchun tarixi yo'q."
+
+msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
+msgstr "“%(escaped_object)s” butunlay o'chiriladi, uni qaytarib bo'lmaydi. U bilan birga quyidagilar ham o'chadi:"
+
+msgid "Are you sure you want to delete the selected %(objects_name)s? All of the following objects and their related items will be deleted:"
+msgstr "Belgilanganlar butunlay o'chiriladi, ularni qaytarib bo'lmaydi. Quyidagilar o'chadi:"
+
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
+msgstr "“%(escaped_object)s” ni o'chirib bo'lmaydi, chunki unga quyidagilar bog'langan:"
+
+msgid "Deleting the selected %(objects_name)s would require deleting the following protected related objects:"
+msgstr "Belgilanganlarni o'chirib bo'lmaydi, chunki ularga quyidagilar bog'langan:"
+
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "“%(escaped_object)s” ni o'chirish uchun quyidagilarni ham o'chirishga ruxsatingiz bo'lishi kerak:"
+
+msgid "Deleting the selected %(objects_name)s would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "Belgilanganlarni o'chirish uchun quyidagilarni ham o'chirishga ruxsatingiz bo'lishi kerak:"
+
+msgid "Delete multiple objects"
+msgstr "Bir nechtasini o'chirish"
+
+msgid "Objects"
+msgstr "Yozuvlar"
+
+msgid "Yes, I’m sure"
+msgstr "Ha, o'chirish"
+
+msgid "No, take me back"
+msgstr "Yo'q, qolsin"
+
+msgid "Change selected %(model)s"
+msgstr "Tanlanganini o'zgartirish"
+
+msgid "Add another %(model)s"
+msgstr "Yangisini qo'shish"
+
+msgid "Show all"
+msgstr "Hammasini ko'rsatish"
+
+msgid "None available"
+msgstr "Hech narsa yo'q"
+
+msgid "You don’t have permission to view or edit anything."
+msgstr "Bu hisobga hali bo'limlarga ruxsat berilmagan."
+
+msgid "Skip to main content"
+msgstr "Asosiy qismga o'tish"
+
+msgid "Toggle sorting"
+msgstr "Tartibini almashtirish"
+
+msgid "Page not found"
+msgstr "Sahifa topilmadi"
+
+msgid "We’re sorry, but the requested page could not be found."
+msgstr "Bunday sahifa yo'q. Havola eskirgan bo'lishi mumkin."
+
+msgid "Set password"
+msgstr "Parol o'rnatish"
+
+msgid "Password change"
+msgstr "Parolni o'zgartirish"
+
+msgid "Your password was changed."
+msgstr "Parolingiz o'zgardi."
+
+msgid "Please enter your old password, for security’s sake, and then enter your new password twice so we can verify you typed it in correctly."
+msgstr "Avval hozirgi parolni, keyin yangi parolni ikki marta yozing."
+
+msgid "Change my password"
+msgstr "Parolni o'zgartirish"
+
+msgid "Enter a new password for the user <strong>%(username)s</strong>."
+msgstr "<strong>%(username)s</strong> uchun yangi parol yozing."
+
+msgid "After you’ve created a user, you’ll be able to edit more user options."
+msgstr "Yaratgandan keyin qolgan ma'lumotlarini ham to'ldirasiz."
+
+msgid "Hold down “Control”, or “Command” on a Mac, to select more than one."
+msgstr "Bir nechtasini tanlash uchun Ctrl (Mac da Command) tugmasini bosib turing."
+
+msgid "Please enter the correct %(username)s and password for a staff account. Note that both fields may be case-sensitive."
+msgstr "Telefon raqami yoki parol noto'g'ri, yoki bu hisobga panel ochilmagan."
+
+msgid "Upload a valid image. The file you uploaded was either not an image or a corrupted image."
+msgstr "Bu fayl rasm emas yoki buzilgan. JPG, PNG yoki WEBP rasm tanlang."
+
+msgid "Enter a number."
+msgstr "Raqam yozing."
+
+msgid "This field is required."
+msgstr "Bu maydonni to'ldiring."
+
+msgid "- Select an option -"
+msgstr "Tanlang"
+
+msgid "Delete selected %(model)s"
+msgstr "Tanlanganini o'chirish"
+
+msgid "View selected %(model)s"
+msgstr "Tanlanganini ko'rish"
+
+msgid "Add another %(verbose_name)s"
+msgstr "Yana qator qo'shish"
+
+msgid "Old password"
+msgstr "Hozirgi parol"
+
+msgid "Enter the same password as before, for verification."
+msgstr "Yangi parolni yana bir marta yozing."
+
+msgid "Raw passwords are not stored, so there is no way to see the user’s password."
+msgstr "Parolni ko'rib bo'lmaydi, faqat yangisini qo'yish mumkin."
+
+msgid "Reset password"
+msgstr "Yangi parol qo'yish"
+
+msgid "Your password can’t be too similar to your other personal information."
+msgstr "Parol ism yoki telefon raqamiga o'xshamasin."
+
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "Parol “%(verbose_name)s” ga juda o'xshash."
+
+msgid "Your password can’t be a commonly used password."
+msgstr "Ko'p ishlatiladigan oddiy parol bo'lmasin."
+
+msgid "This password is too common."
+msgstr "Bu parol juda oddiy, uni topish oson."
+
+msgid "Your password can’t be entirely numeric."
+msgstr "Faqat raqamlardan iborat bo'lmasin."
+
+msgid "This password is entirely numeric."
+msgstr "Parol faqat raqamlardan iborat, harf ham qo'shing."
+
+msgid "Password-based authentication"
+msgstr "Parol bilan kirish"
+
+msgid "Enabled"
+msgstr "Yoqilgan"
+
+msgid "Disabled"
+msgstr "O'chirilgan"
+
+msgid "Enable password-based authentication"
+msgstr "Parol bilan kirishni yoqish"
+
+msgid "Disable password-based authentication"
+msgstr "Parol bilan kirishni o'chirish"
+
+msgid "superuser status"
+msgstr "To'liq huquqli admin"
+
+msgid "Designates that this user has all permissions without explicitly assigning them."
+msgstr "Yoqilsa, hamma bo'limga ruxsat beriladi."
+
+msgid "The groups this user belongs to. A user will get all permissions granted to each of their groups."
+msgstr "Guruhga berilgan ruxsatlar foydalanuvchiga ham o'tadi."
+
+msgid "Specific permissions for this user."
+msgstr "Faqat shu foydalanuvchiga beriladigan ruxsatlar."
+
+msgid "user permissions"
+msgstr "Alohida ruxsatlar"
+
+msgid "group"
+msgstr "Ruxsat guruhi"
+
+msgid "groups"
+msgstr "Ruxsat guruhlari"
+
+msgid "name"
+msgstr "Nomi"
+
+msgid "permission"
+msgstr "Ruxsat"
+
+msgid "permissions"
+msgstr "Ruxsatlar"
+
+msgid "Token Blacklist"
+msgstr "Kirishlar"
+
+msgid "Outstanding Token"
+msgstr "Kirish yozuvi"
+
+msgid "Outstanding Tokens"
+msgstr "Kirishlar jurnali"
+
+msgid "Blacklisted Token"
+msgstr "Yopilgan kirish"
+
+msgid "Blacklisted Tokens"
+msgstr "Yopilgan kirishlar"
+
+msgid "ManagementForm data is missing or has been tampered with. Missing fields: %(field_names)s. You may need to file a bug report if the issue persists."
+msgstr "Sahifa to'liq yuborilmadi. Uni yangilab, qaytadan urinib ko'ring."
+
+msgid "January"
+msgstr "yanvar"
+
+msgid "February"
+msgstr "fevral"
+
+msgid "March"
+msgstr "mart"
+
+msgid "April"
+msgstr "aprel"
+
+msgid "May"
+msgstr "may"
+
+msgid "June"
+msgstr "iyun"
+
+msgid "July"
+msgstr "iyul"
+
+msgid "August"
+msgstr "avgust"
+
+msgid "September"
+msgstr "sentabr"
+
+msgid "October"
+msgstr "oktabr"
+
+msgid "November"
+msgstr "noyabr"
+
+msgid "December"
+msgstr "dekabr"
+
+msgctxt "alt. month"
+msgid "January"
+msgstr "yanvar"
+
+msgctxt "alt. month"
+msgid "February"
+msgstr "fevral"
+
+msgctxt "alt. month"
+msgid "March"
+msgstr "mart"
+
+msgctxt "alt. month"
+msgid "April"
+msgstr "aprel"
+
+msgctxt "alt. month"
+msgid "May"
+msgstr "may"
+
+msgctxt "alt. month"
+msgid "June"
+msgstr "iyun"
+
+msgctxt "alt. month"
+msgid "July"
+msgstr "iyul"
+
+msgctxt "alt. month"
+msgid "August"
+msgstr "avgust"
+
+msgctxt "alt. month"
+msgid "September"
+msgstr "sentabr"
+
+msgctxt "alt. month"
+msgid "October"
+msgstr "oktabr"
+
+msgctxt "alt. month"
+msgid "November"
+msgstr "noyabr"
+
+msgctxt "alt. month"
+msgid "December"
+msgstr "dekabr"
+
+msgid "Your password must contain at least %(min_length)d character."
+msgid_plural "Your password must contain at least %(min_length)d characters."
+msgstr[0] "Kamida %(min_length)d ta belgi bo'lsin."
+
+msgid "This password is too short. It must contain at least %d character."
+msgid_plural "This password is too short. It must contain at least %d characters."
+msgstr[0] "Parol juda qisqa, kamida %d ta belgi bo'lsin."

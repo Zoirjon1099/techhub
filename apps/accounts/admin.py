@@ -3,11 +3,10 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.forms import AdminPasswordChangeForm, BaseUserCreationForm
 from django.utils.html import format_html
 
-from .models import User
+from apps.backoffice.admin import TabsFilter, TechHubModelAdmin
+from apps.backoffice.formats import phone_link, when
 
-admin.site.site_header = 'TechHub — Boshqaruv Paneli (SSR)'
-admin.site.site_title = 'TechHub Admin'
-admin.site.index_title = "Do'kon va Ta'mirlash Servisi Nazorati"
+from .models import User
 
 
 class TechHubUserCreationForm(BaseUserCreationForm):
@@ -19,34 +18,31 @@ class TechHubUserCreationForm(BaseUserCreationForm):
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(TechHubModelAdmin, BaseUserAdmin):
     add_form = TechHubUserCreationForm
     change_password_form = AdminPasswordChangeForm
 
-    list_display = (
-        'id',
-        'avatar_preview',
-        'phone_number',
-        'full_name',
-        'role',
-        'is_active',
-        'is_staff',
-        'date_joined',
-    )
-    list_display_links = ('id', 'phone_number', 'full_name')
-    list_filter = ('role', 'is_active', 'is_staff', 'date_joined')
+    list_display = ('person', 'phone', 'role_badge', 'is_active', 'joined')
+    list_display_links = ('person',)
+    list_filter = (('role', TabsFilter), 'is_active', 'date_joined')
     search_fields = ('phone_number', 'full_name')
+    search_hint = 'Ismi yoki telefoni'
     ordering = ('-date_joined',)
-    readonly_fields = ('date_joined', 'last_login', 'avatar_preview')
+    readonly_fields = ('date_joined', 'last_login')
 
     fieldsets = (
-        ("Kirish ma'lumotlari", {'fields': ('phone_number', 'password')}),
-        ("Shaxsiy ma'lumotlar", {'fields': ('full_name', 'role', 'avatar', 'avatar_preview')}),
+        ("Shaxsiy ma'lumotlar", {'fields': ('full_name', 'phone_number', 'password')}),
         (
-            'Ruxsatlar va Holat',
-            {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')},
+            'Rol va holat',
+            {'classes': ('side',), 'fields': ('avatar', 'role', 'is_active', 'last_login', 'date_joined')},
         ),
-        ('Muhim sanalar', {'fields': ('last_login', 'date_joined')}),
+        (
+            "Qo'shimcha ruxsatlar",
+            {
+                'classes': ('collapse',),
+                'fields': ('is_staff', 'is_superuser', 'groups', 'user_permissions'),
+            },
+        ),
     )
 
     add_fieldsets = (
@@ -65,11 +61,27 @@ class UserAdmin(BaseUserAdmin):
         ),
     )
 
-    @admin.display(description='Avatar')
-    def avatar_preview(self, obj):
+    @admin.display(description='Ismi', ordering='full_name')
+    def person(self, obj):
+        name = obj.full_name or 'Ismi kiritilmagan'
         if obj.avatar:
             return format_html(
-                '<img src="{}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" />',
-                obj.avatar.url,
+                '<span class="who"><img class="who__pic" src="{}" alt="">{}</span>', obj.avatar.url, name
             )
-        return '—'
+        return format_html(
+            '<span class="who"><span class="who__pic" aria-hidden="true">{}</span>{}</span>',
+            (obj.full_name or '?')[0].upper(),
+            name,
+        )
+
+    @admin.display(description='Telefon raqami', ordering='phone_number')
+    def phone(self, obj):
+        return phone_link(obj.phone_number)
+
+    @admin.display(description="Ro'yxatdan o'tgan", ordering='date_joined')
+    def joined(self, obj):
+        return when(obj.date_joined)
+
+    @admin.display(description='Rol', ordering='role')
+    def role_badge(self, obj):
+        return format_html('<span class="role role--{}">{}</span>', obj.role, obj.get_role_display())

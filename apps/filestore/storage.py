@@ -69,6 +69,11 @@ class DatabaseStorage(Storage):
     def exists(self, name):
         return StoredFile.objects.filter(name=name).exists()
 
+    def missing(self, names):
+        """Berilgan nomlardan bazada yo'qlarini bitta so'rov bilan topadi."""
+        names = set(names)
+        return names - set(StoredFile.objects.filter(name__in=names).values_list('name', flat=True))
+
     def size(self, name):
         size = StoredFile.objects.filter(name=name).values_list('size', flat=True).first()
         if size is None:

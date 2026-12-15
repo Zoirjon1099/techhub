@@ -1,0 +1,11 @@
+{% load admin_list %}
+{# Soni sarlavhada turadi, shuning uchun bu yerda faqat sahifalar va qidiruvda topilganlar soni #}
+{% if pagination_required or show_all_url or cl.result_count != cl.full_result_count %}
+<nav class="paginator" aria-label="Sahifalar">
+  {% if pagination_required %}
+  <ul>{% for i in page_range %}<li>{% paginator_number cl i %}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if cl.result_count != cl.full_result_count %}<span>Topildi: {{ cl.result_count }} ta</span>{% endif %}
+  {% if show_all_url %}<a href="{{ show_all_url }}" class="showall">Hammasini ko'rsatish</a>{% endif %}
+</nav>
+{% endif %}

@@ -1,0 +1,19 @@
+{% load backoffice %}
+{% if rows %}
+<ul class="queue">
+  {% for row in rows %}
+  <li>
+    <span class="queue__no">№{{ row.id }}</span>
+    <div class="queue__body">
+      <a class="queue__open" href="{% url "admin:orders_order_change" row.id %}">{{ row.client }}</a>
+      <p>{{ row.summary }}</p>
+      <p class="queue__meta">{% if show_status %}{{ row.order|status_badge }}{% endif %}<span>{% if row.scheduled %}Kelishilgan vaqt: {{ row.scheduled }}{% else %}Tushgan: {{ row.when }}{% endif %}</span>{% if row.specialist %}<span>Usta: {{ row.specialist }}</span>{% endif %}</p>
+    </div>
+    <b class="queue__sum">{{ row.money }}</b>
+    <a class="queue__call" href="tel:{{ row.phone }}" aria-label="{{ row.client }} ga qo'ng'iroq qilish">{% include "backoffice/icon.html" with name="phone" %}</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="box__empty">{{ empty }}</p>
+{% endif %}

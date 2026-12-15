@@ -1,0 +1,14 @@
+<nav class="menu" aria-label="Bo'limlar">
+  <ul>
+    {% for link in links %}
+    <li>
+      <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>
+        {% include "backoffice/icon.html" with name=link.icon %}
+        <span class="menu__full">{{ link.title }}</span>
+        <span class="menu__short" aria-hidden="true">{{ link.short }}</span>
+        {% if link.badge %}<b class="menu__badge" title="Yangi buyurtmalar">{{ link.badge }}<span class="visually-hidden"> ta yangi</span></b>{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</nav>

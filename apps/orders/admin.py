@@ -1,6 +1,10 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
+from apps.backoffice.admin import TabsFilter, TechHubModelAdmin
+from apps.backoffice.formats import order_summary, phone_link, som, status_badge, when
+from apps.backoffice.widgets import MoneyInput
+
 from .models import Order, OrderItem
 
 
@@ -8,31 +12,28 @@ class OrderItemInline(admin.TabularInline):
     """Buyurtma sahifasi ichida uning tarkibidagi tovar/xizmatlarni jadval sifatida ko'rsatadi."""
 
     model = OrderItem
-    extra = 1
+    verbose_name_plural = 'Buyurtma tarkibi'
+    extra = 0
     autocomplete_fields = ('item',)
     readonly_fields = ('line_subtotal',)
     fields = ('item', 'quantity', 'unit_price', 'line_subtotal')
 
-    @admin.display(description='Qator summasi')
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == 'unit_price':
+            kwargs['widget'] = MoneyInput
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
+    @admin.display(description='Summasi')
     def line_subtotal(self, obj):
-        if obj.pk:
-            return f"{obj.subtotal:,.0f} so'm"
-        return '—'
+        return som(obj.subtotal) if obj.pk else ''
 
 
 @admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
-    list_display = (
-        'id',
-        'client',
-        'specialist',
-        'colored_status',
-        'formatted_total',
-        'scheduled_at',
-        'created_at',
-    )
-    list_display_links = ('id', 'client')
-    list_filter = ('status', 'specialist', 'created_at')
+class OrderAdmin(TechHubModelAdmin):
+    list_display = ('number', 'client_info', 'contents', 'state', 'total')
+    list_display_links = ('number',)
+    list_filter = (('status', TabsFilter), 'specialist', 'created_at')
+    list_select_related = ('client', 'specialist')
     search_fields = (
         'id',
         'client__phone_number',
@@ -40,44 +41,68 @@ class OrderAdmin(admin.ModelAdmin):
         'specialist__phone_number',
         'address',
     )
+    search_hint = 'Raqami, mijoz ismi yoki telefoni'
     autocomplete_fields = ('client', 'specialist')
-    readonly_fields = ('total_price', 'attachment_preview', 'created_at', 'updated_at')
+    radio_fields = {'status': admin.HORIZONTAL}
+    readonly_fields = ('client_phone', 'total', 'created_at', 'updated_at')
     inlines = [OrderItemInline]
 
     fieldsets = (
-        ("Asosiy ma'lumotlar", {'fields': ('client', 'specialist', 'status', 'scheduled_at')}),
-        ('Manzil va izoh', {'fields': ('address', 'comment', 'attachment', 'attachment_preview')}),
-        ("Moliyaviy va vaqt ma'lumotlari", {'fields': ('total_price', 'created_at', 'updated_at')}),
+        ('Holati', {'classes': ('state',), 'fields': ('status',)}),
+        (
+            'Mijoz va bajarish',
+            {
+                'classes': ('side',),
+                'fields': (
+                    'client',
+                    'client_phone',
+                    'specialist',
+                    'scheduled_at',
+                    'total',
+                    'created_at',
+                    'updated_at',
+                ),
+            },
+        ),
+        ('Manzil va izoh', {'fields': ('address', 'comment', 'attachment')}),
     )
 
-    @admin.display(description='Holati')
-    def colored_status(self, obj):
-        colors = {
-            Order.Status.NEW: '#2563eb',
-            Order.Status.CONFIRMED: '#7c3aed',
-            Order.Status.IN_PROGRESS: '#d97706',
-            Order.Status.COMPLETED: '#059669',
-            Order.Status.CANCELLED: '#dc2626',
-        }
-        color = colors.get(obj.status, '#4b5563')
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related('items__item')
+
+    @admin.display(description='Buyurtma', ordering='-created_at')
+    def number(self, obj):
+        return format_html('<b>№{}</b><small>{}</small>', obj.pk, when(obj.created_at))
+
+    @admin.display(description='Mijoz', ordering='client__full_name')
+    def client_info(self, obj):
         return format_html(
-            '<span style="background:{};color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;">{}</span>',
-            color,
-            obj.get_status_display(),
+            '<b>{}</b><small>{}</small>',
+            obj.client.full_name or 'Ismi kiritilmagan',
+            phone_link(obj.client.phone_number),
         )
 
-    @admin.display(description='Umumiy summa')
-    def formatted_total(self, obj):
-        return f"{obj.total_price:,.0f} so'm"
+    @admin.display(description='Tarkibi')
+    def contents(self, obj):
+        return order_summary(obj) or 'Tarkibi kiritilmagan'
 
-    @admin.display(description="Ilova rasm ko'rinishi")
-    def attachment_preview(self, obj):
-        if obj.attachment:
-            return format_html(
-                '<a href="{0}" target="_blank"><img src="{0}" style="max-height:180px;border-radius:8px;" /></a>',
-                obj.attachment.url,
+    @admin.display(description='Holati', ordering='status')
+    def state(self, obj):
+        usta = ''
+        if obj.specialist:
+            usta = format_html(
+                '<small>Usta: {}</small>',
+                obj.specialist.full_name or obj.specialist.phone_number,
             )
-        return 'Rasm biriktirilmagan'
+        return format_html('{}{}', status_badge(obj), usta)
+
+    @admin.display(description='Summa', ordering='total_price')
+    def total(self, obj):
+        return som(obj.total_price)
+
+    @admin.display(description='Telefoni')
+    def client_phone(self, obj):
+        return phone_link(obj.client.phone_number) if obj.pk else 'Mijoz tanlangach chiqadi'
 
     def save_related(self, request, form, formsets, change):
         """Admin panelda OrderItem lar saqlangach, Order.total_price ni avtomatik yangilaydi."""

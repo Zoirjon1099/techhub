@@ -105,4 +105,4 @@ class Item(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"[{self.get_item_type_display()}] {self.name} — {self.price:,.0f} so'm"
+        return self.name

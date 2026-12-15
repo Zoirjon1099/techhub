@@ -78,8 +78,9 @@ class Order(models.Model):
 
     def recalculate_total(self, save=True):
         """Buyurtma umumiy summasini uning barcha OrderItem lari asosida qayta hisoblaydi."""
+        # order_by() bazadan qayta o'qitadi: prefetch qilingan ro'yxat eskirgan bo'lishi mumkin
         total = sum(
-            (order_item.unit_price * order_item.quantity for order_item in self.items.all()),
+            (item.unit_price * item.quantity for item in self.items.order_by('pk')),
             Decimal('0.00'),
         )
         self.total_price = total

@@ -1,0 +1,16 @@
+<span class="pic{% if widget.is_initial %} pic--has{% endif %}" data-pic>
+  <label class="pic__drop">
+    <input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+    {% if widget.is_initial %}<img class="pic__img" src="{{ widget.value.url }}" alt="">{% endif %}
+    <span class="pic__hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17.5 5-4.500 3.500 3 3.500-4 5 5"/></svg>
+      <span class="pic__text">Rasm tanlash</span>
+    </span>
+  </label>
+  {% if widget.is_initial %}
+  <span class="pic__more">
+    <a href="{{ widget.value.url }}" target="_blank" rel="noopener">To'liq ochish</a>
+    {% if not widget.required %}<label><input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %}> Rasmni o'chirish</label>{% endif %}
+  </span>
+  {% endif %}
+</span>

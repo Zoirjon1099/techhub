@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% if form.errors %}{% translate "Error:" %} {% endif %}Boshqaruv paneli | TechHub{% endblock %}
+{% block bodyclass %}th-plain login{% endblock %}
+{% block header %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="enter">
+  <div class="enter__brand">
+    {% include "backoffice/logo.html" %}
+    <h1>TechHub boshqaruvi</h1>
+  </div>
+
+  {% if form.errors and not form.non_field_errors %}
+  <p class="errornote" role="alert">Telefon raqami va parolni to'liq kiriting.</p>
+  {% endif %}
+  {% for error in form.non_field_errors %}
+  <p class="errornote" role="alert">{{ error }}</p>
+  {% endfor %}
+  {% if user.is_authenticated %}
+  <p class="errornote" role="alert">{{ username }} hisobida bu sahifaga ruxsat yo'q. Boshqa hisob bilan kiring.</p>
+  {% endif %}
+
+  <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+    <div class="enter__row">
+      <label for="{{ form.username.id_for_label }}">Telefon raqami</label>
+      {{ form.username }}
+    </div>
+    <div class="enter__row">
+      <label for="{{ form.password.id_for_label }}">Parol</label>
+      <span class="enter__pass">
+        {{ form.password }}
+        <button type="button" data-eye aria-label="Parolni ko'rsatish" aria-pressed="false">{% include "backoffice/icon.html" with name="eye" %}</button>
+      </span>
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="go">Kirish</button>
+  </form>
+
+  <p class="enter__back"><a href="/">Do'kon sahifasiga qaytish</a></p>
+</div>
+{% endblock %}

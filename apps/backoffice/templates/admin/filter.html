@@ -1,0 +1,10 @@
+{% load i18n %}{% comment %}
+Har bir filtr bitta tugma: bosilganda variantlari ochiladi. Tanlangani tugmaning o'zida ko'rinadi.
+{% endcomment %}<details class="drop" data-drop>
+  <summary>{{ title|capfirst }}{% for choice in choices %}{% if choice.selected and not forloop.first %}: <b>{{ choice.display }}</b>{% endif %}{% endfor %}{% include "backoffice/icon.html" with name="more" %}</summary>
+  <ul>
+    {% for choice in choices %}
+    <li><a href="{{ choice.query_string|iriencode }}"{% if choice.selected %} aria-current="true"{% endif %}>{{ choice.display }}</a></li>
+    {% endfor %}
+  </ul>
+</details>

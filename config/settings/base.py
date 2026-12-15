@@ -8,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SECRET_KEY = config('SECRET_KEY')
 
 DJANGO_APPS = [
+    'apps.backoffice',  # admin shablonlarini almashtiradi, shuning uchun admin dan oldin turadi
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
