@@ -24,7 +24,7 @@
   <div class="sales__now">
     <h2 id="sales-title">Bugungi savdo</h2>
     <p class="sales__sum">{{ board.sales.today.money }}</p>
-    <p class="sales__note">{% if board.sales.today.orders %}{{ board.sales.today.orders }} ta buyurtma{% else %}Bugun hali buyurtma tushmadi{% endif %}</p>
+    <p class="sales__note">{% if board.sales.today.orders %}{{ board.sales.today.orders }} ta to'langan buyurtma{% else %}Bugun hali to'lov qabul qilinmadi{% endif %}</p>
   </div>
   <div class="sales__week">
     <h3>Oxirgi 7 kun: <b>{{ board.sales.week_money }}</b></h3>
@@ -38,7 +38,7 @@
       {% endfor %}
     </ol>
   </div>
-  <p class="sales__foot">Bekor qilingan buyurtmalar qo'shilmagan.</p>
+  <p class="sales__foot">Faqat to'lovi qabul qilingan buyurtmalar hisoblanadi.</p>
 </section>
 {% endif %}
 
@@ -72,7 +72,7 @@
       {% if board.low.rows %}
       <ul class="plain">
         {% for item in board.low.rows %}
-        <li><a href="{% url "admin:menu_item_change" item.pk %}">{{ item.name }}</a><span class="left{% if not item.stock_quantity %} left--none{% endif %}">{% if item.stock_quantity %}{{ item.stock_quantity }} dona{% else %}Tugagan{% endif %}</span></li>
+        <li><a href="{% url "admin:menu_item_change" item.pk %}">{{ item.name }}</a><span class="left{% if not item.free %} left--none{% endif %}">{% if item.free %}{{ item.free }} dona{% else %}Tugagan{% endif %}</span></li>
         {% endfor %}
       </ul>
       {% else %}

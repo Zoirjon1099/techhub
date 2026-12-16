@@ -18,6 +18,7 @@ from PIL import Image
 
 from apps.accounts.models import User
 from apps.menu.models import Category, Item
+from apps.orders import stock
 from apps.orders.models import Order, OrderItem
 
 from .dashboard import build_dashboard
@@ -84,8 +85,13 @@ class PanelData(TestCase):
         )
 
     @classmethod
-    def make_order(cls, status=Order.Status.NEW, quantity=1, days_ago=0):
+    def make_order(cls, status=Order.Status.NEW, quantity=1, days_ago=0, paid=False):
         order = Order.objects.create(client=cls.client_user, status=status, address='Toshkent')
+        if paid:
+            Order.objects.filter(pk=order.pk).update(
+                paid_at=timezone.now() - timedelta(days=days_ago), payment_method='cash'
+            )
+            order.refresh_from_db()
         OrderItem.objects.create(
             order=order, item=cls.phone, quantity=quantity, unit_price=cls.phone.price
         )
@@ -98,11 +104,13 @@ class PanelData(TestCase):
 
 
 class DashboardTests(PanelData):
-    def test_cancelled_orders_are_not_sales(self):
-        self.make_order()
-        self.make_order(status=Order.Status.CANCELLED, quantity=5)
-        self.make_order(status=Order.Status.COMPLETED, quantity=2, days_ago=2)
-        self.make_order(status=Order.Status.COMPLETED, quantity=9, days_ago=8)
+    def test_only_paid_orders_are_sales(self):
+        self.make_order(quantity=7)
+        self.make_order(status=Order.Status.COMPLETED, quantity=6)
+        self.make_order(status=Order.Status.CONFIRMED, paid=True)
+        self.make_order(status=Order.Status.CANCELLED, quantity=5, paid=True)
+        self.make_order(status=Order.Status.COMPLETED, quantity=2, days_ago=2, paid=True)
+        self.make_order(status=Order.Status.COMPLETED, quantity=9, days_ago=8, paid=True)
         sales = build_dashboard(self.boss)['sales']
         self.assertEqual(sales['today']['total'], Decimal('1000000'))
         self.assertEqual(sales['today']['orders'], 1)
@@ -120,7 +128,17 @@ class DashboardTests(PanelData):
 
     def test_services_are_never_low_on_stock(self):
         low = build_dashboard(self.boss)['low']
-        self.assertEqual([item.pk for item in low['rows']], [self.phone.pk])
+        self.assertEqual(low['rows'], [{'pk': self.phone.pk, 'name': 'Sinov telefon', 'free': 2}])
+
+    def test_held_products_run_low(self):
+        Item.objects.filter(pk=self.phone.pk).update(stock_quantity=9)
+        self.assertEqual(build_dashboard(self.boss)['low']['count'], 0)
+        self.make_order(status=Order.Status.CONFIRMED, quantity=8)
+        self.assertEqual(build_dashboard(self.boss)['low']['rows'][0]['free'], 1)
+        self.client.force_login(self.boss)
+        page = self.client.get(reverse('admin:menu_item_changelist'))
+        self.assertContains(page, '1 dona qoldi')
+        self.assertContains(page, '8 tasi band')
 
     def test_staff_see_only_what_they_may(self):
         staff = User.objects.create_user(
@@ -198,6 +216,12 @@ class PanelPagesTests(PanelData):
         self.assertContains(page, 'st--new')
         self.assertNotContains(page, 'st--completed')
 
+    def test_orders_are_filtered_by_payment(self):
+        unpaid, paid = self.make_order(), self.make_order(paid=True)
+        for value, order in (('unpaid', unpaid), ('paid', paid)):
+            page = self.client.get(reverse('admin:orders_order_changelist'), {'payment': value})
+            self.assertEqual([row.pk for row in page.context['cl'].result_list], [order.pk])
+
     def test_all_orders_in_work_link(self):
         self.make_order()
         rows = [self.make_order(status=s) for s in ('confirmed', 'in_progress')]
@@ -261,13 +285,13 @@ class PanelPagesTests(PanelData):
                 'scheduled_at': '2026-12-20T15:30', 'address': 'Toshkent', 'comment': '',
                 'items-TOTAL_FORMS': 1, 'items-INITIAL_FORMS': 1,
                 'items-0-id': row.pk, 'items-0-order': order.pk, 'items-0-item': self.phone.pk,
-                'items-0-quantity': 3, 'items-0-unit_price': '1 100 000',
+                'items-0-quantity': 2, 'items-0-unit_price': '1 100 000',
             },
         )
         self.assertEqual(page.status_code, 302)
         order.refresh_from_db()
         self.assertEqual(order.status, Order.Status.IN_PROGRESS)
-        self.assertEqual(order.total_price, Decimal('3300000'))
+        self.assertEqual(order.total_price, Decimal('2200000'))
         self.assertEqual(f'{timezone.localtime(order.scheduled_at):%d.%m %H:%M}', '20.12 15:30')
 
     def test_receipt_link_opens(self):
@@ -329,44 +353,114 @@ class OrderStockTests(PanelData):
             order.refresh_from_db()
         return page
 
-    def assertStock(self, expected):
-        self.phone.refresh_from_db()
-        self.assertEqual(self.phone.stock_quantity, expected)
+    def assertStock(self, in_store, free=None):
+        """in_store: ombordagi soni, free: yangi mijoz olishi mumkin bo'lgani."""
+        phone = stock.with_held(Item.objects.filter(pk=self.phone.pk)).get()
+        self.assertEqual(
+            (phone.stock_quantity, stock.free(phone)), (in_store, in_store if free is None else free)
+        )
 
-    def test_cancelling_returns_stock_once(self):
-        order = self.make_order(quantity=3)
-        page = self.save(order, status='cancelled')
-        self.assertEqual(order.status, Order.Status.CANCELLED)
-        self.assertStock(5)
-        self.assertContains(page, 'Omborga qaytdi: Sinov telefon × 3')
-        page = self.save(order, status='cancelled')
-        self.assertStock(5)
-        self.assertNotContains(page, 'Omborga qaytdi')
-
-    def test_other_status_changes_leave_stock_alone(self):
-        order = self.make_order(quantity=3)
-        for status in ('confirmed', 'in_progress', 'completed'):
-            self.save(order, status=status)
-            self.assertStock(2)
-
-    def test_restoring_a_cancelled_order_takes_stock_again(self):
+    def test_stock_drops_only_when_money_arrives(self):
         order = self.make_order(quantity=2)
-        self.save(order, status='cancelled')
-        self.assertStock(4)
-        page = self.save(order, status='confirmed')
+        self.save(order)
         self.assertStock(2)
+        page = self.save(order, status='confirmed')
+        self.assertContains(page, 'Band qilindi: Sinov telefon × 2')
+        self.assertStock(2, free=0)
+        page = self.save(order, pay='cash')
         self.assertContains(page, 'Ombordan olindi: Sinov telefon × 2')
+        self.assertNotContains(page, 'Band olib tashlandi')
+        self.assertStock(0)
+        self.assertTrue(order.is_paid)
+        self.assertEqual(order.payment_method, 'cash')
+        for status in ('in_progress', 'completed', 'completed'):
+            self.save(order, status=status)
+            self.assertStock(0)
 
-    def test_cannot_restore_without_enough_stock(self):
-        order = self.make_order(status=Order.Status.CANCELLED, quantity=3)
-        page = self.save(order, status='new')
-        self.assertContains(page, "Omborda yetarli emas, ko&#x27;pi bilan 2 dona.")
-        self.assertEqual(order.status, Order.Status.CANCELLED)
+    def test_paying_twice_takes_stock_once(self):
+        order = self.make_order(quantity=1)
+        self.save(order, pay='card')
+        paid_at = order.paid_at
+        self.save(order, pay='cash')
+        self.assertStock(1)
+        self.assertEqual((order.paid_at, order.payment_method), (paid_at, 'card'))
+
+    def test_paying_a_new_order_confirms_it(self):
+        order = self.make_order(quantity=1)
+        self.save(order, pay='card')
+        self.assertEqual(order.status, Order.Status.CONFIRMED)
+
+    def test_payment_can_be_undone(self):
+        order = self.make_order(status=Order.Status.CONFIRMED, quantity=2)
+        self.save(order, pay='cash')
+        page = self.save(order, pay='undo')
+        self.assertContains(page, 'Omborga qaytdi: Sinov telefon × 2')
+        self.assertFalse(order.is_paid)
+        self.assertEqual(order.payment_method, '')
+        self.assertStock(2, free=0)
+
+    def test_saving_the_form_keeps_the_payment(self):
+        order = self.make_order(quantity=1)
+        self.save(order, pay='cash')
+        self.save(order, address='Samarqand')
+        self.assertEqual(order.address, 'Samarqand')
+        self.assertTrue(order.is_paid)
+        self.assertStock(1)
+
+    def test_last_one_is_sold_once(self):
+        first, second = self.make_order(quantity=2), self.make_order(quantity=1)
+        self.save(first, status='confirmed')
+        for fields in ({'status': 'confirmed'}, {'pay': 'cash'}):
+            page = self.save(second, **fields)
+            self.assertContains(page, 'Omborda qolmagan.')
+            self.assertEqual(second.status, Order.Status.NEW)
+            self.assertFalse(second.is_paid)
+            self.assertContains(page, "To&#x27;lanmagan")
+            self.assertContains(page, 'data-pay="cash"')
+        self.save(first, pay='cash')
+        self.assertStock(0)
+        self.save(first, status='cancelled')
+        self.save(second, pay='cash')
+        self.assertTrue(second.is_paid)
+        self.assertStock(1)
+
+    def test_cancelling_a_paid_order_returns_stock_once(self):
+        order = self.make_order(quantity=2)
+        self.save(order, pay='cash')
+        page = self.save(order, status='cancelled')
+        self.assertContains(page, 'Omborga qaytdi: Sinov telefon × 2')
+        self.assertContains(page, 'qaytarishni unutmang')
+        self.assertStock(2)
+        page = self.save(order, status='cancelled')
+        self.assertNotContains(page, 'Omborga qaytdi')
+        self.assertNotContains(page, 'qaytarishni unutmang')
+        self.assertStock(2)
+        page = self.save(order, status='confirmed')
+        self.assertContains(page, 'Ombordan olindi: Sinov telefon × 2')
+        self.assertStock(0)
+
+    def test_cancelling_an_unpaid_order_frees_the_products(self):
+        order = self.make_order(status=Order.Status.CONFIRMED, quantity=2)
+        self.assertStock(2, free=0)
+        page = self.save(order, status='cancelled')
+        self.assertContains(page, 'Band olib tashlandi: Sinov telefon × 2')
+        self.assertStock(2)
+
+    def test_cancelled_order_cannot_be_paid(self):
+        order = self.make_order(status=Order.Status.CANCELLED)
+        # 'new': sahifa mijoz bekor qilishidan oldin ochilgan
+        for status in ('cancelled', 'new'):
+            page = self.save(order, pay='cash', status=status)
+            self.assertContains(page, 'Bu buyurtma bekor qilingan')
+            self.assertFalse(order.is_paid)
+            self.assertEqual(order.status, Order.Status.CANCELLED)
         self.assertStock(2)
 
     def test_changing_the_quantity(self):
-        order = self.make_order(quantity=1)
-        self.save(order, rows=[(self.phone, 3)])
+        order = self.make_order(quantity=1, paid=True)
+        Item.objects.filter(pk=self.phone.pk).update(stock_quantity=2)
+        page = self.save(order, rows=[(self.phone, 3)])
+        self.assertContains(page, "summasi o&#x27;zgardi")
         self.assertStock(0)
         page = self.save(order, rows=[(self.phone, 4)])
         self.assertContains(page, "ko&#x27;pi bilan 3 dona")
@@ -374,32 +468,47 @@ class OrderStockTests(PanelData):
         self.save(order, rows=[(self.phone, 1)])
         self.assertStock(2)
 
-    def test_removing_a_row_returns_it(self):
-        order = self.make_order(quantity=2)
+    def test_changing_the_held_quantity(self):
+        order = self.make_order(status=Order.Status.CONFIRMED, quantity=1)
+        self.save(order, rows=[(self.phone, 2)])
+        self.assertStock(2, free=0)
+        page = self.save(order, rows=[(self.phone, 3)])
+        self.assertContains(page, "ko&#x27;pi bilan 2 dona")
         self.save(order, rows=[])
-        self.assertFalse(order.items.exists())
-        self.assertStock(4)
+        self.assertStock(2)
 
-    def test_cancelling_and_changing_quantity_together(self):
-        order = self.make_order(quantity=2)
-        self.save(order, rows=[(self.phone, 9)], status='cancelled')
-        self.assertStock(4)
+    def test_store_count_lowered_by_hand(self):
+        order = self.make_order(status=Order.Status.CONFIRMED, quantity=2)
+        Item.objects.filter(pk=self.phone.pk).update(stock_quantity=1)
+        self.save(order, address='Samarqand')
+        self.assertEqual(order.address, 'Samarqand')
+        page = self.save(order, pay='cash')
+        self.assertContains(page, "ko&#x27;pi bilan 1 dona")
+        self.assertFalse(order.is_paid)
+        self.assertStock(1, free=0)
 
     def test_order_created_in_the_panel(self):
-        self.save(rows=[(self.phone, 2), (self.repair, 1)])
+        self.save(rows=[(self.phone, 2), (self.repair, 1)], status='confirmed')
         order = Order.objects.get()
+        self.assertStock(2, free=0)
+        self.save(order, pay='card')
         self.assertStock(0)
         self.repair.refresh_from_db()
         self.assertEqual(self.repair.stock_quantity, 0)
-        self.save(order, status='cancelled')
-        self.assertStock(2)
-        self.save(rows=[(self.phone, 3)])
+        self.save(rows=[(self.phone, 1)], status='confirmed')
         self.assertEqual(Order.objects.count(), 1)
 
-    def test_created_as_cancelled_takes_nothing(self):
-        self.save(rows=[(self.phone, 50)], status='cancelled')
-        self.assertEqual(Order.objects.count(), 1)
+    def test_new_and_cancelled_orders_take_nothing(self):
+        for status in ('new', 'cancelled'):
+            self.save(rows=[(self.phone, 50)], status=status)
+        self.assertEqual(Order.objects.count(), 2)
         self.assertStock(2)
+
+    def test_payment_is_written_to_history(self):
+        order = self.make_order()
+        self.save(order, pay='cash')
+        page = self.client.get(reverse('admin:orders_order_history', args=[order.pk]))
+        self.assertContains(page, "To&#x27;lov")
 
 
 class CompileCommandTests(SimpleTestCase):

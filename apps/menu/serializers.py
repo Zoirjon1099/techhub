@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.accounts.validators import validate_image_file
+from apps.orders import stock
 from .models import Category, Item
 
 
@@ -30,6 +31,9 @@ class ItemSerializer(serializers.ModelSerializer):
         source='get_item_type_display',
         read_only=True,
     )
+    available_quantity = serializers.SerializerMethodField(
+        help_text="Yangi mijoz olishi mumkin bo'lgan soni: ombordagidan band qilinganlari ayrilgan."
+    )
 
     class Meta:
         model = Item
@@ -43,12 +47,16 @@ class ItemSerializer(serializers.ModelSerializer):
             'description',
             'price',
             'stock_quantity',
+            'available_quantity',
             'image',
             'is_available',
             'created_at',
             'updated_at',
         )
         read_only_fields = ('id', 'created_at', 'updated_at')
+
+    def get_available_quantity(self, item) -> int:
+        return stock.free(item)
 
     def validate_price(self, value):
         if value <= 0:

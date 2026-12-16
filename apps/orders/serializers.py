@@ -69,6 +69,10 @@ class OrderReadSerializer(serializers.ModelSerializer):
         source='get_status_display',
         read_only=True,
     )
+    payment_method_display = serializers.CharField(
+        source='get_payment_method_display',
+        read_only=True,
+    )
     items = OrderItemReadSerializer(many=True, read_only=True)
 
     class Meta:
@@ -85,6 +89,8 @@ class OrderReadSerializer(serializers.ModelSerializer):
             'status_display',
             'scheduled_at',
             'total_price',
+            'paid_at',
+            'payment_method_display',
             'address',
             'comment',
             'attachment',
@@ -95,7 +101,11 @@ class OrderReadSerializer(serializers.ModelSerializer):
 
 
 class OrderCreateSerializer(serializers.ModelSerializer):
-    """Nested buyurtma yaratish serializeri (rasm validatsiyasi + serverda narx + stock)."""
+    """Nested buyurtma yaratish serializeri (rasm validatsiyasi + serverda narx).
+
+    Yangi buyurtma ombordan hech narsa olmaydi: mahsulot menejer tasdiqlaganda band qilinadi,
+    to'lov qabul qilinganda ayriladi (stock.py).
+    """
 
     items = OrderItemCreateSerializer(many=True, write_only=True)
 
@@ -156,16 +166,15 @@ class OrderCreateSerializer(serializers.ModelSerializer):
         item_ids = [entry['item'].id for entry in items_payload]
 
         with transaction.atomic():
-            locked_items = {
-                item.id: item
-                for item in Item.objects.select_for_update().filter(id__in=item_ids)
+            items = {
+                item.id: item for item in stock.with_held(Item.objects.filter(id__in=item_ids))
             }
 
             total_price = Decimal('0.00')
             order_items_to_create = []
 
             for entry in items_payload:
-                item_obj = locked_items.get(entry['item'].id)
+                item_obj = items.get(entry['item'].id)
                 quantity = entry['quantity']
 
                 if item_obj is None:
@@ -178,18 +187,15 @@ class OrderCreateSerializer(serializers.ModelSerializer):
                         {'items': f"'{item_obj.name}' hozircha sotuvda mavjud emas."}
                     )
 
-                if item_obj.item_type == Item.ItemType.PRODUCT:
-                    if item_obj.stock_quantity < quantity:
-                        raise serializers.ValidationError(
-                            {
-                                'items': (
-                                    f"'{item_obj.name}' uchun omborda yetarli qoldiq yo'q. "
-                                    f"Mavjud: {item_obj.stock_quantity} dona, so'ralgan: {quantity} dona."
-                                )
-                            }
-                        )
-                    item_obj.stock_quantity -= quantity
-                    item_obj.save(update_fields=['stock_quantity', 'updated_at'])
+                if item_obj.item_type == Item.ItemType.PRODUCT and stock.free(item_obj) < quantity:
+                    raise serializers.ValidationError(
+                        {
+                            'items': (
+                                f"'{item_obj.name}' uchun omborda yetarli qoldiq yo'q. "
+                                f"Mavjud: {stock.free(item_obj)} dona, so'ralgan: {quantity} dona."
+                            )
+                        }
+                    )
 
                 unit_price = item_obj.price
                 total_price += unit_price * quantity
@@ -276,10 +282,12 @@ class OrderUpdateSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         with transaction.atomic():
-            before = stock.reserved(instance.pk)
+            before = stock.claim(instance.pk)
+            # Qulf kutilayotganda qabul qilingan to'lov eski nusxa bilan o'chib ketmasin
+            instance.refresh_from_db(fields=('status', 'paid_at', 'payment_method'))
             order = super().update(instance, validated_data)
             try:
-                stock.settle(before, stock.reserved(order.pk))
+                stock.settle(before, order.pk)
             except stock.NotEnoughStock as error:
                 raise serializers.ValidationError({'detail': str(error)})
             return order

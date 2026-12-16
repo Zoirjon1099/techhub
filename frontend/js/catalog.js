@@ -265,9 +265,10 @@ function showItems(data, append) {
 
 function stockOf(item) {
   if (item.item_type !== 'product') return { text: 'Ta’mirlash xizmati', cls: '' };
-  if (item.stock_quantity <= 0) return { text: 'Tugagan', cls: 'stock--no', out: true };
-  if (item.stock_quantity <= 3) return { text: `${item.stock_quantity} dona qoldi`, cls: 'stock--low', low: true };
-  return { text: `Omborda ${item.stock_quantity} dona`, cls: '' };
+  const left = item.available_quantity; // band qilinganlarisiz
+  if (left <= 0) return { text: 'Tugagan', cls: 'stock--no', out: true };
+  if (left <= 3) return { text: `${left} dona qoldi`, cls: 'stock--low', low: true };
+  return { text: `Omborda ${left} dona`, cls: '' };
 }
 
 function cardHtml(item, order) {
@@ -400,7 +401,7 @@ function addToCart(itemId) {
     item_type: item.item_type,
     category_name: item.category_name,
     image: item.image,
-    stock_quantity: item.stock_quantity,
+    stock_quantity: item.available_quantity,
     quantity: 1,
   });
   saveCart();
@@ -593,7 +594,7 @@ async function handleCheckout(e) {
     $('cart-done').innerHTML = `
       <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="54"/><path d="m36 58 14 14 27-31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <b role="status">Buyurtma #${order.id} qabul qilindi</b>
-      <p>Kabinetingizga o‘tyapmiz, holatini o‘sha yerda kuzatasiz.</p>`;
+      <p>To‘lovni menejer bilan kelishasiz. Hozir kabinetingizga o‘tyapmiz.</p>`;
     setTimeout(() => { window.location.href = 'orders.html'; }, 1900);
   } catch {
     TechHubAPI.showToast('Buyurtma yuborilmadi: internet aloqasi uzildi. Qayta urinib ko‘ring.', 'error');

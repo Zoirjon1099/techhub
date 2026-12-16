@@ -4,6 +4,7 @@ from django.utils.html import format_html
 
 from apps.backoffice.admin import TechHubModelAdmin
 from apps.backoffice.dashboard import LOW_STOCK
+from apps.orders import stock
 
 from .models import Category, Item
 
@@ -46,14 +47,20 @@ class ItemAdmin(TechHubModelAdmin):
         ),
     )
 
+    def get_queryset(self, request):
+        return stock.with_held(super().get_queryset(request))
+
     @admin.display(description='Nomi', ordering='name')
     def title(self, obj):
+        free = stock.free(obj)
         if obj.item_type == Item.ItemType.SERVICE:
             note = format_html('<i class="left left--service">{}</i>', 'xizmat')
-        elif obj.stock_quantity == 0:
+        elif free == 0:
             note = format_html('<i class="left left--none">{}</i>', 'tugagan')
-        elif obj.stock_quantity <= LOW_STOCK:
-            note = format_html('<i class="left">{} dona qoldi</i>', obj.stock_quantity)
+        elif free <= LOW_STOCK:
+            note = format_html('<i class="left">{} dona qoldi</i>', free)
         else:
             note = ''
+        if obj.item_type == Item.ItemType.PRODUCT and obj.held:
+            note = format_html('{} <i class="left left--held">{} tasi band</i>', note, obj.held)
         return format_html('<b>{}</b><small>{}{}</small>', obj.name, obj.category.name, note)

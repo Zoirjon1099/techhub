@@ -559,6 +559,8 @@ input:focus-visible + .drop { outline: 3px solid var(--copper); outline-offset: 
 .order__items li:last-child { border: 0; }
 .order__items span { color: var(--muted); white-space: nowrap; }
 .order__items b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.order__mid dd.paid { color: var(--ok); font-weight: 600; }
+.drawer__note { margin: -4px 0 14px; color: var(--muted); font-size: .9rem; line-height: 1.4; }
 .order__acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .order__staff { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; margin-top: 22px; padding: 18px; border-radius: var(--r-l); background: var(--paper); }
 

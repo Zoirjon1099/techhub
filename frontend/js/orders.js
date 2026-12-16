@@ -80,7 +80,7 @@ function setupRoleBanner() {
     subtitle.textContent = 'Ishni boshlaganda va tugatganda holatini yangilang, mijoz buni kabinetida ko‘radi.';
   } else if (isStaff()) {
     title.textContent = 'Barcha buyurtmalar';
-    subtitle.textContent = 'Usta biriktiring, holatini yangilang. Mahsulot va kategoriyalar admin panelda.';
+    subtitle.textContent = 'Usta biriktiring, holatini yangilang. To‘lovni qabul qilish va mahsulotlar admin panelda.';
     $('cabinet-actions').innerHTML = `<a href="${TechHubAPI.backendOrigin}/admin/" target="_blank" rel="noopener" class="btn btn--ink">Admin panel</a>`;
   } else {
     title.textContent = 'Buyurtmalarim';
@@ -144,11 +144,18 @@ async function loadOrders(page = 1) {
   }
 }
 
+function paymentText(order) {
+  if (!order.paid_at) return order.status === 'cancelled' ? '' : 'To‘lanmagan';
+  const how = order.payment_method_display ? `, ${order.payment_method_display.toLowerCase()}` : '';
+  return `To‘langan, ${TechHubAPI.formatDate(order.paid_at)}${how}`;
+}
+
 function renderOrderCard(order, index) {
   const items = (order.items || [])
     .map((oi) => `<li><div>${esc(oi.item_name)} <span>× ${oi.quantity}</span></div><b>${TechHubAPI.formatPrice(oi.subtotal)}</b></li>`)
     .join('');
 
+  const payment = paymentText(order);
   const client = currentUser.role === 'client'
     ? ''
     : `<div><dt>Mijoz</dt><dd>${esc(order.client_name || '')} ${esc(order.client_phone)}</dd></div>`;
@@ -158,7 +165,7 @@ function renderOrderCard(order, index) {
   if (order.attachment) {
     actions += `<a href="${esc(order.attachment)}" target="_blank" rel="noopener" class="btn btn--s btn--soft">${UI.icon('photo')}Nosozlik rasmi</a>`;
   }
-  if (currentUser.role === 'client' && order.status === 'new') {
+  if (currentUser.role === 'client' && order.status === 'new' && !order.paid_at) {
     actions += `<button type="button" onclick="handleCancelOrder(${order.id})" class="btn btn--s btn--danger">Bekor qilish</button>`;
   }
   if (currentUser.role === 'specialist' && order.status !== 'cancelled' && order.status !== 'completed') {
@@ -200,6 +207,7 @@ function renderOrderCard(order, index) {
         <ul class="order__items">${items}</ul>
         <dl>
           ${client}
+          ${payment ? `<div><dt>To‘lov</dt><dd class="${order.paid_at ? 'paid' : ''}">${esc(payment)}</dd></div>` : ''}
           <div><dt>Manzil</dt><dd>${esc(order.address)}</dd></div>
           <div><dt>Usta</dt><dd>${esc(order.specialist_name || 'Hali biriktirilmagan')}</dd></div>
           ${order.scheduled_at ? `<div><dt>Qulay vaqt</dt><dd>${TechHubAPI.formatDate(order.scheduled_at)}</dd></div>` : ''}

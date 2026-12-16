@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 from apps.menu.models import Item
 
@@ -16,6 +17,13 @@ class Order(models.Model):
         IN_PROGRESS = 'in_progress', 'Jarayonda (Ustada)'
         COMPLETED = 'completed', 'Yakunlangan'
         CANCELLED = 'cancelled', 'Bekor qilingan'
+
+    class PaymentMethod(models.TextChoices):
+        CASH = 'cash', 'Naqd'
+        CARD = 'card', 'Karta orqali'
+
+    # To'lanmagan bo'lsa ham mahsulotni band qilib turadigan holatlar
+    HOLDING_STATUSES = (Status.CONFIRMED, Status.IN_PROGRESS, Status.COMPLETED)
 
     client = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -65,6 +73,20 @@ class Order(models.Model):
         blank=True,
         verbose_name='Ilova rasm (masalan, singan ekran rasmi)',
     )
+    paid_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name="To'lov qabul qilingan vaqt",
+        db_index=True,
+    )
+    payment_method = models.CharField(
+        max_length=20,
+        choices=PaymentMethod.choices,
+        blank=True,
+        default='',
+        db_default='',
+        verbose_name="To'lov usuli",
+    )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Yaratilgan vaqt')
     updated_at = models.DateTimeField(auto_now=True, verbose_name='Yangilangan vaqt')
 
@@ -75,6 +97,30 @@ class Order(models.Model):
 
     def __str__(self):
         return f'Buyurtma #{self.pk} — {self.client.phone_number} ({self.get_status_display()})'
+
+    @property
+    def is_paid(self):
+        return self.paid_at is not None
+
+    @property
+    def takes_stock(self):
+        """Mahsuloti ombordan ayrilgan: to'langan va bekor qilinmagan."""
+        return self.is_paid and self.status != self.Status.CANCELLED
+
+    @property
+    def holds_stock(self):
+        """Mahsuloti band qilingan: tasdiqlangan, lekin hali to'lanmagan."""
+        return not self.is_paid and self.status in self.HOLDING_STATUSES
+
+    def mark_paid(self, method):
+        self.paid_at = timezone.now()
+        self.payment_method = method
+        if self.status == self.Status.NEW:
+            self.status = self.Status.CONFIRMED
+
+    def mark_unpaid(self):
+        self.paid_at = None
+        self.payment_method = ''
 
     def recalculate_total(self, save=True):
         """Buyurtma umumiy summasini uning barcha OrderItem lari asosida qayta hisoblaydi."""

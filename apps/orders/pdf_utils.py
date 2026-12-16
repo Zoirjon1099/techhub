@@ -86,9 +86,16 @@ def generate_order_receipt_pdf(order):
         else 'Hali biriktirilmagan'
     )
 
+    payment_str = "To'lanmagan"
+    if order.is_paid:
+        payment_str = f"To'langan, {timezone.localtime(order.paid_at).strftime('%d.%m.%Y %H:%M')}"
+        if order.payment_method:
+            payment_str += f' ({order.get_payment_method_display().lower()})'
+
     meta_data = [
         [Paragraph("<b>Sana va vaqt:</b>", normal_style), Paragraph(created_local, normal_style)],
         [Paragraph("<b>Buyurtma holati:</b>", normal_style), Paragraph(_e(order.get_status_display()), bold_style)],
+        [Paragraph("<b>To'lov:</b>", normal_style), Paragraph(_e(payment_str), bold_style)],
         [
             Paragraph("<b>Mijoz:</b>", normal_style),
             Paragraph(

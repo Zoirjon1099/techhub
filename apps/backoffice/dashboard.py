@@ -8,6 +8,7 @@ from django.db.models.functions import TruncDate
 from django.utils import timezone
 
 from apps.menu.models import Item
+from apps.orders import stock
 from apps.orders.models import Order
 
 from .formats import WEEKDAYS_SHORT, day_label, order_summary, som, when
@@ -27,12 +28,12 @@ def lost_images(names):
 
 
 def sales_by_day(today):
-    """Oxirgi 7 kun savdosi, bekor qilingan buyurtmalarsiz."""
+    """Oxirgi 7 kunda puli qabul qilingan buyurtmalar, bekor qilinganlarisiz."""
     start = today - timedelta(days=WEEK - 1)
     rows = (
         Order.objects.exclude(status=Order.Status.CANCELLED)
-        .filter(created_at__date__gte=start)
-        .annotate(day=TruncDate('created_at'))
+        .filter(paid_at__date__gte=start)
+        .annotate(day=TruncDate('paid_at'))
         .values('day')
         .annotate(total=Sum('total_price'), orders=Count('id'))
         .order_by('day')
@@ -111,8 +112,18 @@ def build_dashboard(user):
 
     if user.has_perm('menu.view_item'):
         products = Item.objects.filter(item_type=Item.ItemType.PRODUCT, is_available=True)
-        low = products.filter(stock_quantity__lte=LOW_STOCK).order_by('stock_quantity', 'name')
-        data['low'] = {'count': low.count(), 'rows': low[:QUEUE_SIZE]}
+        low = (
+            stock.with_held(products)
+            .filter(stock_quantity__lte=F('held') + LOW_STOCK)
+            .order_by(F('stock_quantity') - F('held'), 'name')
+        )
+        data['low'] = {
+            'count': low.count(),
+            'rows': [
+                {'pk': item.pk, 'name': item.name, 'free': stock.free(item)}
+                for item in low[:QUEUE_SIZE]
+            ],
+        }
 
         images = dict(
             Item.objects.filter(is_available=True).order_by().values_list('pk', 'image')

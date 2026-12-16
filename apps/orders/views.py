@@ -117,10 +117,14 @@ class OrderViewSet(viewsets.ModelViewSet):
         return Response(read_serializer.data, status=status.HTTP_200_OK)
 
     @action(detail=True, methods=['post'], url_path='cancel')
+    @transaction.atomic
     def cancel(self, request, pk=None):
-        """Mijozga o'zining hali tasdiqlanmagan ('new') buyurtmasini bekor qilish imkonini beradi."""
+        """Mijozga o'zining hali to'lanmagan va tasdiqlanmagan buyurtmasini bekor qilish imkonini beradi."""
         order = self.get_object()
         user = request.user
+        before = stock.claim(order.pk)
+        # Qulf kutilayotganda to'lov qabul qilingan bo'lishi mumkin
+        order.refresh_from_db(fields=('status', 'paid_at'))
 
         if order.status == Order.Status.CANCELLED:
             return Response(
@@ -137,23 +141,21 @@ class OrderViewSet(viewsets.ModelViewSet):
         if (
             not user.is_superuser
             and user.role not in (User.Role.ADMIN, User.Role.MANAGER)
-            and order.status != Order.Status.NEW
+            and (order.is_paid or order.status != Order.Status.NEW)
         ):
             return Response(
                 {
                     'detail': (
-                        "Buyurtma tasdiqlangan yoki jarayonga o'tgan. "
+                        "Buyurtma to'langan, tasdiqlangan yoki jarayonga o'tgan. "
                         "Bekor qilish uchun menejerga murojaat qiling."
                     )
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        with transaction.atomic():
-            before = stock.reserved(order.pk)
-            order.status = Order.Status.CANCELLED
-            order.save(update_fields=['status', 'updated_at'])
-            stock.settle(before, stock.reserved(order.pk))
+        order.status = Order.Status.CANCELLED
+        order.save(update_fields=['status', 'updated_at'])
+        stock.settle(before, order.pk)
 
         read_serializer = OrderReadSerializer(order, context={'request': request})
         return Response(read_serializer.data, status=status.HTTP_200_OK)

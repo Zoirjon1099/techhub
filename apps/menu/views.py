@@ -5,6 +5,7 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
 from apps.accounts.permissions import IsAdminOrManagerOrReadOnly
+from apps.orders import stock
 from .filters import ItemFilter
 from .models import Category, Item
 from .pagination import StandardResultsSetPagination
@@ -46,4 +47,4 @@ class ItemViewSet(viewsets.ModelViewSet):
     ordering = ('-created_at',)
 
     def get_queryset(self):
-        return Item.objects.select_related('category').order_by('-created_at')
+        return stock.with_held(Item.objects.select_related('category')).order_by('-created_at')

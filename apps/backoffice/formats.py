@@ -53,6 +53,22 @@ def status_badge(order):
     )
 
 
+def payment_badge(order):
+    if order.is_paid:
+        return format_html('<span class="st st--paid">{}</span>', "To'langan")
+    if order.status == order.Status.CANCELLED:
+        return ''
+    return format_html('<span class="st st--unpaid">{}</span>', "To'lanmagan")
+
+
+def payment_note(order):
+    """'bugun 14:20, naqd'. Eski buyurtmalarda to'lov usuli yozilmagan."""
+    parts = [when(order.paid_at)]
+    if order.payment_method:
+        parts.append(order.get_payment_method_display().lower())
+    return ', '.join(parts)
+
+
 def phone_link(phone):
     digits = phone.removeprefix('+998')
     text = phone

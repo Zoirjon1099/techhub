@@ -108,6 +108,20 @@
     window.addEventListener('pageshow', refresh);
   }
 
+  /* ---------- To'lov tugmalari: formadagi boshqa o'zgarishlar bilan birga saqlaydi ---------- */
+  $$('[data-pay]').forEach((button) => {
+    const form = button.closest('form');
+    const submit = form?.querySelector('[name="_continue"]');
+    if (!submit) { button.hidden = true; return; } // faqat ko'rish huquqi bor
+    button.addEventListener('click', () => {
+      const choice = document.createElement('input');
+      Object.assign(choice, { type: 'hidden', name: 'pay', value: button.dataset.pay });
+      form.append(choice);
+      form.requestSubmit(submit);
+      choice.remove();
+    });
+  });
+
   /* ---------- Kirish sahifasi ---------- */
   const login = document.getElementById('login-form');
   if (login) {

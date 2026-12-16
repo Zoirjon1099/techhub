@@ -7,7 +7,7 @@ from apps.menu.models import Category, Item
 from apps.orders.models import Order
 
 from ..dashboard import build_dashboard
-from ..formats import WEEKDAYS, day_label, status_badge, when
+from ..formats import WEEKDAYS, day_label, payment_badge, status_badge, when
 
 register = template.Library()
 
@@ -114,6 +114,7 @@ def is_order(value):
 
 register.filter('when', when)
 register.filter('status_badge', status_badge)
+register.filter('payment_badge', payment_badge)
 
 
 @register.filter
