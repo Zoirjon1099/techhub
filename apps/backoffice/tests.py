@@ -446,6 +446,22 @@ class OrderStockTests(PanelData):
         self.assertContains(page, 'Band olib tashlandi: Sinov telefon × 2')
         self.assertStock(2)
 
+    def test_deleting_an_unpaid_order_frees_the_products(self):
+        one = self.make_order(status=Order.Status.CONFIRMED)
+        self.make_order(status=Order.Status.CONFIRMED)
+        self.assertStock(2, free=0)
+        self.client.post(reverse('admin:orders_order_delete', args=[one.pk]), {'post': 'yes'})
+        self.assertStock(2, free=1)
+        self.client.post(
+            reverse('admin:orders_order_changelist'),
+            {
+                'action': 'delete_selected', 'post': 'yes',
+                '_selected_action': list(Order.objects.values_list('pk', flat=True)),
+            },
+        )
+        self.assertFalse(Order.objects.exists())
+        self.assertStock(2)
+
     def test_cancelled_order_cannot_be_paid(self):
         order = self.make_order(status=Order.Status.CANCELLED)
         # 'new': sahifa mijoz bekor qilishidan oldin ochilgan
