@@ -47,35 +47,44 @@ const TechHubAPI = {
   },
 
   // --- JWT Tokenni avtomatik yangilash (Auto-Refresh) ---
-  async refreshAccessToken() {
-    const refresh = this.getRefreshToken();
-    if (!refresh) return false;
-
-    try {
-      const res = await fetch(`${API_BASE}/auth/token/refresh/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh }),
-      });
-
-      if (!res.ok) {
-        this.clearSession();
-        return false;
-      }
-
-      const data = await res.json();
-      if (data.access) {
-        localStorage.setItem('techhub_access', data.access);
-      }
-      // ROTATE_REFRESH_TOKENS=True bo'lgani uchun yangi refresh token ham qaytadi
-      if (data.refresh) {
-        localStorage.setItem('techhub_refresh', data.refresh);
-      }
-      return true;
-    } catch {
-      this.clearSession();
-      return false;
+  // Sahifa bir nechta so'rovni birga yuboradi. Eski refresh token birinchi yangilashdan
+  // keyin bekor bo'ladi, shuning uchun hammasi bitta yangilashni kutadi.
+  refreshAccessToken() {
+    if (!this.refreshing) {
+      this.refreshing = this.renewTokens().finally(() => { this.refreshing = null; });
     }
+    return this.refreshing;
+  },
+
+  async renewTokens() {
+    const refresh = this.getRefreshToken();
+
+    if (refresh) {
+      let res;
+      try {
+        res = await fetch(`${API_BASE}/auth/token/refresh/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh }),
+        });
+      } catch {
+        return false; // Internet uzildi: seans saqlanib qoladi
+      }
+
+      if (res.ok) {
+        const data = await res.json();
+        // ROTATE_REFRESH_TOKENS=True bo'lgani uchun yangi refresh token ham qaytadi
+        this.saveSession({ access: data.access, refresh: data.refresh });
+        return true;
+      }
+      if (res.status !== 401) return false; // Vaqtinchalik xato (429, 5xx): seans hali yaroqli bo'lishi mumkin
+      // Shu payt boshqa oyna tokenni yangilab qo'ygan bo'lsa, o'shanisi ishlatiladi
+      if (this.getRefreshToken() !== refresh) return Boolean(this.getAccessToken());
+    }
+
+    this.clearSession();
+    this.renderNavbarAuth('navbar-auth');
+    return false;
   },
 
   // --- Asosiy markaziy fetch wrapper ---
@@ -99,11 +108,15 @@ const TechHubAPI = {
       headers,
     });
 
-    // Agar 401 qaytsa va bizda refresh token bo'lsa — avtomatik yangilab qayta urinamiz
-    if (response.status === 401 && retryOn401 && this.getRefreshToken()) {
-      const refreshed = await this.refreshAccessToken();
-      if (refreshed) {
+    // Token eskirgan bo'lsa, yangilab qayta urinamiz
+    if (response.status === 401 && retryOn401 && access) {
+      if (await this.refreshAccessToken()) {
         return this.request(endpoint, options, false);
+      }
+      // Seans tugagan: katalog kabi ochiq ma'lumot kirmasdan ham ko'rinishi kerak
+      if (!options.method || options.method === 'GET') {
+        delete headers['Authorization'];
+        return fetch(url, { ...options, headers });
       }
     }
 

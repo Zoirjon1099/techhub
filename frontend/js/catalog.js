@@ -542,14 +542,18 @@ function showAttachment() {
   label.querySelector('img').addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
 }
 
+function askLogin() {
+  TechHubAPI.showToast('Buyurtma berish uchun avval hisobingizga kiring. Savatcha saqlanib qoladi.', 'warning');
+  setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+}
+
 // --- Buyurtmani FormData orqali yuborish (rasm + JSON items) ---
 async function handleCheckout(e) {
   e.preventDefault();
   if (cart.length === 0) return;
 
   if (!TechHubAPI.getAccessToken()) {
-    TechHubAPI.showToast('Buyurtma berish uchun avval hisobingizga kiring. Savatcha saqlanib qoladi.', 'warning');
-    setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+    askLogin();
     return;
   }
 
@@ -571,6 +575,10 @@ async function handleCheckout(e) {
 
   try {
     const res = await TechHubAPI.request('/orders/', { method: 'POST', body: formData });
+    if (res.status === 401 && !TechHubAPI.getAccessToken()) {
+      askLogin();
+      return;
+    }
     if (!res.ok) {
       TechHubAPI.showToast(await TechHubAPI.extractErrorMessage(res), 'error');
       return;
