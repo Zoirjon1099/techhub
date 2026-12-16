@@ -293,3 +293,64 @@ class TechHubBusinessAndSecurityTests(APITestCase):
             format='multipart',
         )
         self.assertEqual(res_valid.status_code, status.HTTP_201_CREATED)
+
+    def _order_by_client(self, quantity=2):
+        self.client.force_authenticate(user=self.client_a)
+        response = self.client.post(
+            reverse('order-list'),
+            {
+                'address': 'Toshkent sh., Mirobod',
+                'items': [
+                    {'item': self.product.id, 'quantity': quantity},
+                    {'item': self.service.id, 'quantity': 1},
+                ],
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        return Order.objects.get(pk=response.data['id'])
+
+    def _set_status(self, order, new_status):
+        self.client.force_authenticate(user=self.manager_user)
+        return self.client.patch(
+            reverse('order-detail', kwargs={'pk': order.id}), {'status': new_status}, format='json'
+        )
+
+    def assertStock(self, expected):
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock_quantity, expected)
+        self.service.refresh_from_db()
+        self.assertEqual(self.service.stock_quantity, 0)
+
+    # 9-TEST: Bekor qilish va qayta tiklashda ombor qoldig'i buyurtmaga mos qolishi
+    def test_09_stock_follows_cancelling_and_restoring(self):
+        order = self._order_by_client(quantity=2)
+        self.assertStock(3)
+        for new_status, expected in (
+            ('confirmed', 3), ('cancelled', 5), ('cancelled', 5),
+            ('new', 3), ('cancelled', 5), ('completed', 3),
+        ):
+            response = self._set_status(order, new_status)
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            self.assertStock(expected)
+
+    # 10-TEST: Omborda yetarli mahsulot qolmagan bo'lsa, buyurtma qayta tiklanmasligi
+    def test_10_cannot_restore_order_without_stock(self):
+        order = self._order_by_client(quantity=4)
+        self._set_status(order, 'cancelled')
+        Item.objects.filter(pk=self.product.pk).update(stock_quantity=3)
+        response = self._set_status(order, 'new')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('Mavjud: 3 dona, kerak: 4 dona', str(response.data['detail']))
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.CANCELLED)
+        self.assertStock(3)
+
+    # 11-TEST: Mijoz buyurtmasini bekor qilganda mahsulot bir marta qaytishi
+    def test_11_client_cancel_returns_stock_once(self):
+        order = self._order_by_client(quantity=2)
+        url = reverse('order-cancel', kwargs={'pk': order.id})
+        self.assertEqual(self.client.post(url).status_code, status.HTTP_200_OK)
+        self.assertStock(5)
+        self.assertEqual(self.client.post(url).status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertStock(5)

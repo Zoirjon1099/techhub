@@ -14,8 +14,8 @@ from apps.accounts.permissions import (
     IsManager,
     IsOwnerOrStaff,
 )
-from apps.menu.models import Item
 from apps.menu.pagination import StandardResultsSetPagination
+from . import stock
 from .filters import OrderFilter
 from .models import Order
 from .pdf_utils import generate_order_receipt_pdf
@@ -150,22 +150,10 @@ class OrderViewSet(viewsets.ModelViewSet):
             )
 
         with transaction.atomic():
-            product_order_items = order.items.select_related('item').filter(
-                item__item_type=Item.ItemType.PRODUCT
-            )
-            item_ids = [oi.item_id for oi in product_order_items]
-            locked_items = {
-                item.id: item
-                for item in Item.objects.select_for_update().filter(id__in=item_ids)
-            }
-            for oi in product_order_items:
-                product = locked_items.get(oi.item_id)
-                if product:
-                    product.stock_quantity += oi.quantity
-                    product.save(update_fields=['stock_quantity', 'updated_at'])
-
+            before = stock.reserved(order.pk)
             order.status = Order.Status.CANCELLED
             order.save(update_fields=['status', 'updated_at'])
+            stock.settle(before, stock.reserved(order.pk))
 
         read_serializer = OrderReadSerializer(order, context={'request': request})
         return Response(read_serializer.data, status=status.HTTP_200_OK)

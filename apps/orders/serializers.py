@@ -8,6 +8,7 @@ from rest_framework import serializers
 
 from apps.accounts.validators import validate_image_file
 from apps.menu.models import Item
+from . import stock
 from .models import Order, OrderItem
 
 User = get_user_model()
@@ -274,26 +275,11 @@ class OrderUpdateSerializer(serializers.ModelSerializer):
         return attrs
 
     def update(self, instance, validated_data):
-        old_status = instance.status
-        new_status = validated_data.get('status', old_status)
-
         with transaction.atomic():
-            if (
-                old_status != Order.Status.CANCELLED
-                and new_status == Order.Status.CANCELLED
-            ):
-                product_order_items = instance.items.select_related('item').filter(
-                    item__item_type=Item.ItemType.PRODUCT
-                )
-                item_ids = [oi.item_id for oi in product_order_items]
-                locked_items = {
-                    item.id: item
-                    for item in Item.objects.select_for_update().filter(id__in=item_ids)
-                }
-                for oi in product_order_items:
-                    product = locked_items.get(oi.item_id)
-                    if product:
-                        product.stock_quantity += oi.quantity
-                        product.save(update_fields=['stock_quantity', 'updated_at'])
-
-            return super().update(instance, validated_data)
+            before = stock.reserved(instance.pk)
+            order = super().update(instance, validated_data)
+            try:
+                stock.settle(before, stock.reserved(order.pk))
+            except stock.NotEnoughStock as error:
+                raise serializers.ValidationError({'detail': str(error)})
+            return order

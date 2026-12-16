@@ -7,12 +7,15 @@ omborga yoziladi: qayta-qayta saqlash qoldiqni o'zgartirmaydi.
 
 from collections import Counter
 
-from django.db.models import F, Sum
-from django.utils import timezone
+from django.db.models import Sum
 
 from apps.menu.models import Item
 
 from .models import Order, OrderItem
+
+
+class NotEnoughStock(Exception):
+    """Buyurtmaga kerakli mahsulot omborda yetarli emas."""
 
 
 def reserved(order_id):
@@ -35,14 +38,25 @@ def reserved(order_id):
 
 
 def settle(before, after):
-    """Farqni omborga yozadi. [(mahsulot nomi, farq)] qaytaradi: musbat - qaytdi, manfiy - olindi."""
-    moved = []
-    for item_id in sorted(before.keys() | after.keys()):
-        difference = before[item_id] - after[item_id]
-        if difference:
-            items = Item.objects.filter(pk=item_id)
-            items.update(
-                stock_quantity=F('stock_quantity') + difference, updated_at=timezone.now()
-            )
-            moved.append((items.get().name, difference))
-    return moved
+    """Farqni omborga yozadi. [(mahsulot nomi, farq)] qaytaradi: musbat - qaytdi, manfiy - olindi.
+
+    Biror mahsulot yetmasa NotEnoughStock beradi va hech narsani o'zgartirmaydi.
+    """
+    changes = {
+        item_id: before[item_id] - after[item_id]
+        for item_id in before.keys() | after.keys()
+        if before[item_id] != after[item_id]
+    }
+    items = list(Item.objects.select_for_update().filter(pk__in=changes).order_by('pk'))
+    missing = [
+        f"'{item.name}' uchun omborda yetarli qoldiq yo'q. "
+        f'Mavjud: {item.stock_quantity} dona, kerak: {-changes[item.pk]} dona.'
+        for item in items
+        if item.stock_quantity + changes[item.pk] < 0
+    ]
+    if missing:
+        raise NotEnoughStock(' '.join(missing))
+    for item in items:
+        item.stock_quantity += changes[item.pk]
+        item.save(update_fields=['stock_quantity', 'updated_at'])
+    return [(item.name, changes[item.pk]) for item in items]
