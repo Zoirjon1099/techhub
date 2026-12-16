@@ -9,3 +9,5 @@ python manage.py ensure_admin
 if [ "${SEED_DEMO:-}" = "1" ]; then
   python manage.py seed_techhub
 fi
+# Bir martalik: katalogga yangi mahsulotlar (nomi borlariga tegilmaydi)
+python manage.py add_products
