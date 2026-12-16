@@ -29,6 +29,12 @@ const UI = {
   kindOf(item) {
     if (item.item_type === 'service') return 'tool';
     const t = `${item.category_name || ''} ${item.name || ''}`.toLowerCase();
+    if (/protsessor|videokarta/.test(t)) return 'chip';
+    if (/sichqoncha|mouse/.test(t)) return 'mouse';
+    if (/klaviatura|keyboard/.test(t)) return 'keyboard';
+    if (/konsol|playstation|nintendo|xbox/.test(t)) return 'gamepad';
+    if (/internet|router/.test(t)) return 'router';
+    if (/kolonka|karnay|speaker/.test(t)) return 'speaker';
     if (/ipad|planshet|tablet|galaxy tab/.test(t)) return 'tablet';
     if (/quloq|naushnik|air ?po[dt]|buds|headphone|earphone/.test(t)) return 'buds';
     if (/soat|watch|band\b/.test(t)) return 'watch';
@@ -49,6 +55,12 @@ const UI = {
       power: `<path d="M100 40c32-10 40 24 22 34s-14 30 8 36" fill="none" stroke="${C}" stroke-width="7" stroke-linecap="round"/><rect x="122" y="101" width="21" height="17" rx="4" fill="${D}"/><g class="a"><rect x="34" y="26" width="70" height="116" rx="15" fill="${I}"/><rect x="43" y="37" width="52" height="26" rx="7" fill="${M}"/><path d="M50 50h8M63 50h8M76 50h8" stroke="${L}" stroke-width="7" stroke-linecap="round"/><path d="M73 74 55 103h13l-4 22 19-30H70Z" fill="${C}"/></g>`,
       laptop: `<g class="a"><rect x="30" y="30" width="100" height="72" rx="9" fill="${I}"/><rect x="37" y="37" width="86" height="58" rx="4" fill="${M}"/><path d="M37 80c22-22 44 12 86-18v29a4 4 0 0 1-4 4H41a4 4 0 0 1-4-4Z" fill="${C}"/></g><path d="M16 106h128v5a13 13 0 0 1-13 13H29a13 13 0 0 1-13-13Z" fill="${L}"/><path d="M62 106h36a6 6 0 0 1-6 6H68a6 6 0 0 1-6-6Z" fill="${I}"/>`,
       tool: `<rect x="60" y="22" width="64" height="120" rx="14" fill="${I}"/><rect x="66" y="28" width="52" height="108" rx="9" fill="${M}"/><path d="m92 28-9 30 17 16-21 26 9 36" fill="none" stroke="${L}" stroke-width="3.500" stroke-linejoin="round"/><g class="a"><path d="m26 132 44-44 10 10-44 44a7 7 0 0 1-10-10Z" fill="${C}"/><path d="m70 88 30-30 10 10-30 30Z" fill="${L}"/><path d="m100 58 10-12 12 12-12 10Z" fill="${W}"/></g>`,
+      speaker: `<rect x="60" y="20" width="66" height="122" rx="18" fill="${D}"/><g class="a"><rect x="36" y="14" width="76" height="126" rx="18" fill="${I}"/><circle cx="74" cy="92" r="29" fill="${M}"/><circle cx="74" cy="92" r="14" fill="${C}"/><circle cx="74" cy="40" r="13" fill="${L}"/><circle cx="74" cy="40" r="5" fill="${I}"/></g>`,
+      mouse: `<path d="M83 32c0-18 34-4 34-24" fill="none" stroke="${C}" stroke-width="7" stroke-linecap="round"/><g class="a"><rect x="44" y="30" width="78" height="116" rx="39" fill="${I}"/><path d="M44 80V69a39 39 0 0 1 36-38.900V80Z" fill="${M}"/><rect x="76" y="46" width="14" height="28" rx="7" fill="${C}"/><path d="M64 118c10 12 28 12 38 0" fill="none" stroke="${L}" stroke-width="6" stroke-linecap="round"/></g>`,
+      keyboard: `<rect x="24" y="60" width="128" height="68" rx="13" fill="${D}"/><g class="a"><rect x="10" y="44" width="136" height="72" rx="13" fill="${I}"/><path d="M28 62h100M28 80h100" fill="none" stroke="${L}" stroke-width="10" stroke-dasharray="10 8"/><path d="M28 98h12M118 98h12" fill="none" stroke="${M}" stroke-width="10"/><path d="M50 98h58" fill="none" stroke="${C}" stroke-width="10"/></g>`,
+      gamepad: `<path d="M80 46V30c0-10 24-4 24-18" fill="none" stroke="${C}" stroke-width="7" stroke-linecap="round"/><g class="a"><path d="M48 44h64a37 37 0 0 1 36 30l7 38a19 19 0 0 1-34 14l-13-18H52l-13 18a19 19 0 0 1-34-14l7-38a37 37 0 0 1 36-30Z" fill="${I}"/><path d="M52 64v26M39 77h26" stroke="${L}" stroke-width="10" stroke-linecap="round"/><circle cx="103" cy="84" r="8" fill="${C}"/><circle cx="119" cy="69" r="8" fill="${M}"/></g>`,
+      router: `<path d="M42 92V36M118 92V36" stroke="${I}" stroke-width="9" stroke-linecap="round"/><path d="M59 50a30 30 0 0 1 42 0M69 63a16 16 0 0 1 22 0" fill="none" stroke="${C}" stroke-width="7" stroke-linecap="round"/><g class="a"><rect x="14" y="84" width="132" height="46" rx="14" fill="${M}"/><path d="M36 107h1M54 107h1M72 107h1" stroke="${L}" stroke-width="10" stroke-linecap="round"/><circle cx="122" cy="107" r="7" fill="${C}"/></g>`,
+      chip: `<path d="M54 16v128M80 16v128M106 16v128M16 54h128M16 80h128M16 106h128" stroke="${C}" stroke-width="8" stroke-linecap="round"/><g class="a"><rect x="30" y="30" width="100" height="100" rx="15" fill="${I}"/><rect x="48" y="48" width="64" height="64" rx="8" fill="${M}"/><path d="M60 98h24" stroke="${L}" stroke-width="7" stroke-linecap="round"/></g>`,
       box: `<path d="m22 56 58 26v62l-58-26Z" fill="${C}"/><path d="m138 56-58 26v62l58-26Z" fill="${D}"/><g class="a"><path d="m80 28 58 26-58 26-58-26Z" fill="${I}"/><path d="m80 28 18 8-58 26-18-8Z" fill="${M}"/></g>`,
     };
     return `<svg viewBox="0 0 160 160" aria-hidden="true">${body[kind] || body.box}</svg>`;
