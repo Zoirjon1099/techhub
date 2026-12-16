@@ -247,6 +247,7 @@ ul.messagelist li {
   margin: 0; padding: 13px 18px; border-radius: 13px; font-size: 15px; font-weight: 550; background-image: none;
   background-color: var(--panel); animation: drop .4s var(--out);
 }
+ul.messagelist li.info { background: var(--panel); color: var(--ink); }
 ul.messagelist li.success { background: var(--ok-soft); color: var(--ok); }
 ul.messagelist li.warning { background: var(--copper-soft); color: var(--copper-ink); }
 ul.messagelist li.error { background: var(--danger-soft); color: var(--danger); }
@@ -476,6 +477,7 @@ fieldset .fieldset-heading, fieldset .inline-heading, :not(.inline-related) .col
 .inline-group .tabular td.original p { display: none; }
 .inline-group .tabular .field-item { width: 46%; }
 .inline-group .tabular .field-quantity input { width: 78px; }
+.inline-group .tabular .field-quantity .errorlist { width: 150px; }
 .inline-group .tabular .field-unit_price input { width: 140px; }
 .inline-group .tabular .field-line_subtotal { white-space: nowrap; font-weight: 620; }
 .inline-group .tabular tr.add-row td { border: 0; background: none; padding: 12px 0 0 !important; }
@@ -642,6 +644,8 @@ thead th { text-transform: none; background: none; }
   .inline-group .tabular table, .inline-group .tabular tbody { display: block; width: 100%; }
   .inline-group .tabular thead { display: none; }
   .inline-group .tabular tr.form-row { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px 12px; padding: 14px 0; border-bottom: 1px solid var(--rule-soft); }
+  .inline-group .tabular tr.form-row:has(.field-quantity .errorlist) { grid-template-columns: 1fr 1fr; align-items: end; }
+  .inline-group .tabular .field-quantity .errorlist { width: auto; }
   .inline-group .tabular tr.empty-form { display: none; }
   .inline-group .tabular tr.form-row td { display: block; padding: 0 !important; border: 0; }
   .inline-group .tabular tr.form-row td.original { display: none; }

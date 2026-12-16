@@ -289,6 +289,119 @@ class PanelPagesTests(PanelData):
         self.assertTrue(User.objects.filter(phone_number='+998900000009').exists())
 
 
+class OrderStockTests(PanelData):
+    """Paneldagi har bir o'zgarishdan keyin ombor qoldig'i buyurtmaga mos bo'lishi kerak."""
+
+    def setUp(self):
+        self.client.force_login(self.boss)
+
+    def save(self, order=None, rows=None, **fields):
+        """rows: [(mahsulot, soni)], berilmasa buyurtmadagi qatorlar o'zgarmaydi."""
+        saved = list(order.items.order_by('pk')) if order else []
+        if rows is None:
+            rows = [(row.item, row.quantity) for row in saved]
+        data = {
+            'status': order.status if order else 'new', 'client': self.client_user.pk,
+            'specialist': '', 'scheduled_at': '', 'address': 'Toshkent', 'comment': '',
+            'items-TOTAL_FORMS': max(len(rows), len(saved)), 'items-INITIAL_FORMS': len(saved),
+            **fields,
+        }
+        for i, row in enumerate(saved):
+            data |= {
+                f'items-{i}-id': row.pk, f'items-{i}-order': order.pk,
+                f'items-{i}-item': row.item_id, f'items-{i}-quantity': row.quantity,
+                f'items-{i}-unit_price': '1000000',
+            }
+            if i >= len(rows):
+                data[f'items-{i}-DELETE'] = 'on'
+        for i, (item, quantity) in enumerate(rows):
+            data |= {
+                f'items-{i}-item': item.pk, f'items-{i}-quantity': quantity,
+                f'items-{i}-unit_price': '1000000',
+            }
+        url = (
+            reverse('admin:orders_order_change', args=[order.pk])
+            if order
+            else reverse('admin:orders_order_add')
+        )
+        page = self.client.post(url, data, follow=True)
+        if order:
+            order.refresh_from_db()
+        return page
+
+    def assertStock(self, expected):
+        self.phone.refresh_from_db()
+        self.assertEqual(self.phone.stock_quantity, expected)
+
+    def test_cancelling_returns_stock_once(self):
+        order = self.make_order(quantity=3)
+        page = self.save(order, status='cancelled')
+        self.assertEqual(order.status, Order.Status.CANCELLED)
+        self.assertStock(5)
+        self.assertContains(page, 'Omborga qaytdi: Sinov telefon × 3')
+        page = self.save(order, status='cancelled')
+        self.assertStock(5)
+        self.assertNotContains(page, 'Omborga qaytdi')
+
+    def test_other_status_changes_leave_stock_alone(self):
+        order = self.make_order(quantity=3)
+        for status in ('confirmed', 'in_progress', 'completed'):
+            self.save(order, status=status)
+            self.assertStock(2)
+
+    def test_restoring_a_cancelled_order_takes_stock_again(self):
+        order = self.make_order(quantity=2)
+        self.save(order, status='cancelled')
+        self.assertStock(4)
+        page = self.save(order, status='confirmed')
+        self.assertStock(2)
+        self.assertContains(page, 'Ombordan olindi: Sinov telefon × 2')
+
+    def test_cannot_restore_without_enough_stock(self):
+        order = self.make_order(status=Order.Status.CANCELLED, quantity=3)
+        page = self.save(order, status='new')
+        self.assertContains(page, "Omborda yetarli emas, ko&#x27;pi bilan 2 dona.")
+        self.assertEqual(order.status, Order.Status.CANCELLED)
+        self.assertStock(2)
+
+    def test_changing_the_quantity(self):
+        order = self.make_order(quantity=1)
+        self.save(order, rows=[(self.phone, 3)])
+        self.assertStock(0)
+        page = self.save(order, rows=[(self.phone, 4)])
+        self.assertContains(page, "ko&#x27;pi bilan 3 dona")
+        self.assertStock(0)
+        self.save(order, rows=[(self.phone, 1)])
+        self.assertStock(2)
+
+    def test_removing_a_row_returns_it(self):
+        order = self.make_order(quantity=2)
+        self.save(order, rows=[])
+        self.assertFalse(order.items.exists())
+        self.assertStock(4)
+
+    def test_cancelling_and_changing_quantity_together(self):
+        order = self.make_order(quantity=2)
+        self.save(order, rows=[(self.phone, 9)], status='cancelled')
+        self.assertStock(4)
+
+    def test_order_created_in_the_panel(self):
+        self.save(rows=[(self.phone, 2), (self.repair, 1)])
+        order = Order.objects.get()
+        self.assertStock(0)
+        self.repair.refresh_from_db()
+        self.assertEqual(self.repair.stock_quantity, 0)
+        self.save(order, status='cancelled')
+        self.assertStock(2)
+        self.save(rows=[(self.phone, 3)])
+        self.assertEqual(Order.objects.count(), 1)
+
+    def test_created_as_cancelled_takes_nothing(self):
+        self.save(rows=[(self.phone, 50)], status='cancelled')
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertStock(2)
+
+
 class CompileCommandTests(SimpleTestCase):
     def test_command_rebuilds_the_same_files(self):
         before = {path: path.read_bytes() for path in Path(LOCALE).glob('*.mo')}
